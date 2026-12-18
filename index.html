@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://script.google.com https://script.googleusercontent.com">
+<title>Monitoria presencial</title>
+<style>
+:root{--vd:#003F2A;--v:#00A443;--b:#fff;--cz:#eef2ef;--bd:#cfd9d3;--tx:#12261d;--er:#b3261e;--sd:#5a6e64}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tx);background:var(--cz);overflow-wrap:break-word}
+/* cabeçalho: marca | abas | ações (desktop em uma linha; no celular, abas rolam em uma segunda linha) */
+header{background:var(--vd);color:var(--b);display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px;padding:10px max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left));padding-top:max(10px,env(safe-area-inset-top))}
+header .br{display:flex;flex-direction:column;min-width:0;padding-bottom:6px}
+header h1{font-size:17px;margin:0;letter-spacing:.3px;line-height:1.2}
+header small{color:#cfe8da;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+header nav{display:flex;gap:4px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+header nav::-webkit-scrollbar{display:none}
+header button{background:none;border:0;border-bottom:3px solid transparent;color:#cfe8da;padding:10px 12px;min-height:44px;font:inherit;cursor:pointer;white-space:nowrap;flex:none}
+header nav button.on{color:var(--b);border-color:var(--v)}
+header .ac{display:flex;gap:4px;margin-left:auto;padding-bottom:6px}
+header .ac button{border:1px solid rgba(255,255,255,.35);border-radius:0;padding:6px 12px;min-height:36px;color:var(--b)}
+header .ac button:hover{background:rgba(255,255,255,.1)}
+main{max-width:1060px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right)) calc(60px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+section{background:var(--b);border:1px solid var(--bd);padding:18px;margin-bottom:16px;min-width:0}
+h2{margin:0 0 14px;font-size:18px;color:var(--vd)}
+h3{margin:0 0 10px;font-size:14px;text-transform:uppercase;letter-spacing:.5px;color:var(--vd)}
+label{display:block;font-weight:600;margin-bottom:12px;min-width:0}
+input,select,textarea{display:block;width:100%;max-width:100%;min-width:0;margin-top:4px;padding:9px;border:1px solid var(--bd);border-radius:0;font:inherit;background:var(--b);color:var(--tx)}
+input[type=date]{min-height:42px;-webkit-appearance:none;appearance:none}
+select{text-overflow:ellipsis}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--v);outline-offset:1px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:0 16px}
+.btn{background:var(--v);color:var(--b);border:0;padding:10px 20px;min-height:44px;font:inherit;font-weight:600;cursor:pointer}
+.btn.sec{background:var(--b);color:var(--vd);border:1px solid var(--vd)}
+.prog{height:10px;background:var(--cz);border:1px solid var(--bd)}
+.prog>div,.bar>div{height:100%;background:var(--v);width:0;transition:width .25s}
+ol.it{padding:0;margin:0 0 14px;list-style:none;counter-reset:q}
+ol.it li{counter-increment:q;display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--cz)}
+ol.it li span:before{content:counter(q) ". ";color:var(--v);font-weight:700}
+.crit{font-size:11px;background:var(--vd);color:var(--b);padding:1px 6px;margin-left:6px;font-weight:600;white-space:nowrap}
+.sn{display:flex;gap:8px;flex:none}
+.sn label{margin:0;font-weight:500;border:1px solid var(--bd);padding:8px 16px;min-height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.sn input{display:none;margin:0}
+.sn label:has(input:checked){background:var(--vd);color:var(--b);border-color:var(--vd)}
+.sn label:has(input[value=N]:checked){background:var(--er);border-color:var(--er)}
+.nota{font-size:28px;font-weight:700;color:var(--vd);margin:6px 0 12px}
+.nota.z{color:var(--er)}
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:12px;margin-bottom:16px}
+.k div{background:var(--b);border:1px solid var(--bd);border-left:4px solid var(--v);padding:10px 14px;min-width:0}
+.k b{display:block;font-size:26px;color:var(--vd);line-height:1.2}
+.row{display:grid;grid-template-columns:minmax(110px,200px) 1fr 5.8em;gap:4px 10px;align-items:center;margin:8px 0;font-size:13px}
+.row>span:first-child{line-height:1.25;min-width:0}
+.bar{height:16px;background:var(--cz);min-width:0}
+.row em{font-style:normal;font-weight:700;text-align:right;white-space:nowrap;min-width:3.4em}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--cz)}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;
+ background:linear-gradient(to right,#fff 30%,rgba(255,255,255,0)) 0 0/32px 100% no-repeat local,linear-gradient(to left,#fff 30%,rgba(255,255,255,0)) 100% 0/32px 100% no-repeat local,radial-gradient(farthest-side at 0 50%,rgba(0,0,0,.22),rgba(0,0,0,0)) 0 0/10px 100% no-repeat scroll,radial-gradient(farthest-side at 100% 50%,rgba(0,0,0,.22),rgba(0,0,0,0)) 100% 0/10px 100% no-repeat scroll}
+.vz{color:var(--sd);padding:8px 0;margin:0}
+#msg{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--vd);color:var(--b);padding:10px 18px;display:none;z-index:9;width:max-content;max-width:calc(100% - 24px)}
+#msg.e{background:var(--er)}
+.lg{max-width:380px;width:calc(100% - 24px);margin:10vh auto 0}
+.lg h1{color:var(--vd);margin:0 0 4px}
+.av{background:#fff7d6;border:1px solid #e3d48a;padding:8px 12px;font-size:13px;margin-bottom:14px}
+.hm th,.hm td{text-align:center;white-space:nowrap}
+.hm th:first-child,.hm td:first-child{text-align:left;white-space:normal;min-width:120px;max-width:190px;position:sticky;left:0;background:var(--b);z-index:1}
+.hm td.b{font-weight:700;color:#7a1710}
+.leg{font-size:12px;color:var(--sd);margin:8px 0 0}
+.leg a{color:var(--vd)}
+/* tabelas "empilhadas" em cartões no celular */
+@media(max-width:700px){
+ table.stk,table.stk tbody{display:block}
+ table.stk tr:has(th){display:none}
+ table.stk tr{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;border:1px solid var(--bd);margin-bottom:10px;padding:10px 12px;background:#fbfdfb}
+ table.stk td{display:block;border:0;padding:0;text-align:left;min-width:0;font-size:14px}
+ table.stk td:before{content:attr(data-l);display:block;font-size:11px;font-weight:600;color:var(--sd)}
+ table.stk td[data-l=Atendente]{grid-column:1/-1;order:-1;font-weight:700;color:var(--vd);font-size:15px}
+ table.stk td[data-l=Atendente]:before{display:none}
+ table.stk td[data-l=Serviço]{grid-column:1/-1}
+ table.stk td[data-l=Atendente]+td{}
+}
+@media(max-width:640px){
+ body{font-size:15px}
+ input,select,textarea{font-size:16px}              /* evita o zoom automático do iOS ao focar */
+ header{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right));gap:0 12px}
+ header .br{flex:1}
+ header nav{order:3;flex:1 1 100%;margin:0 -14px;padding:0 14px;border-top:1px solid rgba(255,255,255,.15)}
+ header nav button{flex:1 0 auto}
+ .d{display:none}
+ main{padding-top:14px}
+ section{padding:14px}
+ .flt{grid-template-columns:1fr 1fr;gap:0 10px}
+ .flt label:last-child:nth-child(odd){grid-column:1/-1}
+ .row{grid-template-columns:1fr 5.8em}
+ .row>span:first-child{grid-column:1/-1}
+ ol.it li{flex-direction:column;align-items:stretch;gap:8px}
+ .sn{width:100%}.sn label{flex:1}
+ form .btn{width:100%}
+ .k b{font-size:22px}
+ .hm th:first-child,.hm td:first-child{min-width:120px;max-width:150px}
+ .hm{font-size:12px}
+}
+@media(max-width:330px){.flt{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="msg" role="status"></div>
+<script>
+'use strict';
+// URL da implantação do Google Apps Script (veja LEIA-ME). Vazio = modo local de demonstração.
+const API_URL = 'https://script.google.com/macros/s/AKfycbxVx7gdJXU8KM4U8OPm5eupFHE3DISxTcRGcM2OoYQI4LjU3ITyYa_0eqYv7IrM5K5Fdg/exec';
+
+const ITENS = [
+  ['cadastro', 'Atualizou o cadastro?', 1, 'Cadastro'],
+  ['debitos', 'Consultou débitos no CPF?', 1, 'Débitos'],
+  ['receita', 'Consultou o CPF na receita?', 0, 'Receita'],
+  ['vigencia', 'Verificou a vigência / assinatura do documento?', 0, 'Vigência'],
+  ['agenda', 'Fez agenda do contrato?', 1, 'Agenda'],
+  ['script', 'Seguiu o Script na nota?', 1, 'Script'],
+  ['canais', 'Ofereceu canais digitais?', 0, 'Canais'],
+  ['anexo', 'Anexou a documentação?', 1, 'Anexo']
+];
+const CARGOS = ['Agente de Atendimento', 'Posso Ajudar'];
+const SERVICOS = ['Desligam. Definitivo', 'Vistoria / Ligação', 'Reclamação', 'Alt. de Titularidade'];
+const PERCEPCOES = ['Ótima', 'Boa', 'Regular', 'Ruim'];
+const PESO = 100 / ITENS.length;
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// SHA-256: usa a API nativa quando existe (páginas https) e um cálculo próprio quando o arquivo é aberto
+// direto no celular (file:// / content://), onde o navegador não libera crypto.subtle. O resultado é idêntico.
+function sha256Js(msg) {
+  const rr = (v, n) => (v >>> n) | (v << (32 - n));
+  const bytes = new TextEncoder().encode(msg), l = bytes.length, nb = ((l + 9 + 63) >> 6) << 6;
+  const m = new Uint8Array(nb); m.set(bytes); m[l] = 0x80;
+  const dv = new DataView(m.buffer);
+  dv.setUint32(nb - 8, Math.floor(l * 8 / 4294967296)); dv.setUint32(nb - 4, (l * 8) >>> 0);
+  const K = [], H = [];
+  for (let c = 2, n = 0; n < 64; c++) {
+    let primo = true;
+    for (let d = 2; d * d <= c; d++) if (c % d === 0) { primo = false; break; }
+    if (primo) { if (n < 8) H[n] = (Math.pow(c, 0.5) % 1 * 4294967296) | 0; K[n++] = (Math.pow(c, 1 / 3) % 1 * 4294967296) | 0; }
+  }
+  const W = new Array(64);
+  for (let i = 0; i < nb; i += 64) {
+    for (let t = 0; t < 16; t++) W[t] = dv.getUint32(i + t * 4);
+    for (let t = 16; t < 64; t++) {
+      const a = W[t - 15], b = W[t - 2];
+      W[t] = (W[t - 16] + (rr(a, 7) ^ rr(a, 18) ^ (a >>> 3)) + W[t - 7] + (rr(b, 17) ^ rr(b, 19) ^ (b >>> 10))) | 0;
+    }
+    let [a, b, c, d, e, f, g, h] = H;
+    for (let t = 0; t < 64; t++) {
+      const t1 = (h + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25)) + ((e & f) ^ (~e & g)) + K[t] + W[t]) | 0;
+      const t2 = ((rr(a, 2) ^ rr(a, 13) ^ rr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+      h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+    }
+    [a, b, c, d, e, f, g, h].forEach((v, k) => { H[k] = (H[k] + v) | 0; });
+  }
+  return H.map(v => (v >>> 0).toString(16).padStart(8, '0')).join('');
+}
+const sha = async t => {
+  if (typeof crypto !== 'undefined' && crypto.subtle) {
+    try { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, '0')).join(''); } catch (e) { /* cai no cálculo próprio */ }
+  }
+  return sha256Js(t);
+};
+// randomUUID também exige página segura; getRandomValues funciona em qualquer contexto
+const uuid = () => (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID()
+  : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
+const media = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0;
+const nota = r => ITENS.some(([k, , c]) => c && r[k] !== 'S') ? 0 : ITENS.reduce((s, [k]) => s + (r[k] === 'S' ? PESO : 0), 0);
+const hoje = () => isoLocal(new Date());
+
+let S = { u: null, h: null, user: null, db: { usuarios: [], atendentes: [], monitorias: [] }, view: null, lojaSel: '', fl: { loja: '', atendente: '', perfil: '', servico: '', de: '', ate: '' } };
+
+// ---- Camada de dados: Google Planilhas (Apps Script) ou memória local de demonstração ----
+const local = { usuarios: [{ usuario: 'admin', nome: 'Administrador', perfil: 'admin', loja: '', hash: '' }], atendentes: [], monitorias: [] };
+
+function localApi(q) {
+  const u = local.usuarios.find(x => x.usuario === q.usuario && x.hash === q.hash);
+  if (!u) throw new Error('Usuário ou senha inválidos.');
+  const lider = u.perfil === 'lider';
+  if (q.acao === 'login') return { user: u };
+  if (q.acao === 'dados') return {
+    user: u,
+    usuarios: u.perfil === 'admin' ? local.usuarios.map(({ hash, ...r }) => r) : [],
+    atendentes: local.atendentes.filter(a => !lider || a.loja === u.loja),
+    monitorias: local.monitorias.filter(m => !lider || m.loja === u.loja)
+  };
+  const r = q.registro;
+  if (q.aba === 'monitorias' && (lider || u.perfil === 'qualidade')) {
+    const loja = lider ? u.loja : r.loja;
+    if (!local.atendentes.some(a => a.nome === r.atendente && a.loja === loja)) throw new Error('Atendente não pertence à loja informada.');
+    local.monitorias.push({ ...r, loja, nota: nota(r), lider: u.usuario });
+  } else if (u.perfil === 'admin' && q.aba === 'atendentes') {
+    local.atendentes.push(r);
+  } else if (u.perfil === 'admin' && q.aba === 'usuarios') {
+    const i = local.usuarios.findIndex(x => x.usuario === r.usuario);
+    i < 0 ? local.usuarios.push(r) : local.usuarios[i] = r;
+  } else throw new Error('Sem permissão para esta operação.');
+  return { ok: true };
+}
+
+async function api(acao, d = {}) {
+  const q = { acao, usuario: S.u, hash: S.h, ...d };
+  if (!API_URL) return localApi(q);
+  const body = JSON.stringify(q);
+  for (let t = 0; t < 3; t++) {
+    const ac = new AbortController(), to = setTimeout(() => ac.abort(), 25000);
+    try {
+      const r = await fetch(API_URL, { method: 'POST', body, signal: ac.signal });
+      let j; try { j = JSON.parse(await r.text()); } catch { j = null; }
+      if (j && j.erro) { const e = new Error(j.erro); e.fatal = true; throw e; }
+      if (j) return j;
+    } catch (e) { if (e.fatal) throw e; }
+    finally { clearTimeout(to); }
+    await new Promise(r => setTimeout(r, 700 * (t + 1)));   // servidor frio ou rede oscilando: tenta de novo (salvar é idempotente pelo id)
+  }
+  throw new Error('O servidor não respondeu. Verifique a internet e tente novamente.');
+}
+
+function msg(t, erro, fixo) {
+  const m = $('#msg');
+  m.textContent = t; m.className = erro ? 'e' : ''; m.style.display = 'block';
+  clearTimeout(msg.t); if (!fixo) msg.t = setTimeout(() => m.style.display = 'none', 4000);
+}
+const msgOff = () => { clearTimeout(msg.t); $('#msg').style.display = 'none'; };
+
+// ---- Acesso ----
+function telaLogin() {
+  S.view = null;
+  $('#app').innerHTML = `<form class="lg section" id="login" autocomplete="off">
+    <h1>Monitoria presencial</h1><p class="vz">Acesse com seu usuário e senha.</p>
+    ${API_URL ? '' : '<div class="av">Modo local: os dados ficam apenas nesta aba e são perdidos ao fechar. Usuário inicial: admin / senha: admin.</div>'}
+    <label>Usuário<input id="lu" required autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" enterkeyhint="next"></label>
+    <label>Senha<input id="ls" type="password" required autocomplete="current-password" enterkeyhint="go"></label>
+    <button class="btn" style="width:100%">Entrar</button></form>`;
+}
+
+async function entrar(u, s) {
+  S.u = u.trim().toLowerCase();
+  S.h = await sha(S.u + ':' + s);
+  if (!API_URL) local.usuarios[0].hash = local.usuarios[0].hash || await sha('admin:admin');
+  S.fl = fl0();
+  await carregar();
+  S.view = navItens()[0][0];
+  render();
+}
+
+async function carregar() {
+  const r = await api('dados', { de: S.fl.de, ate: S.fl.ate });
+  S.user = r.user;
+  const cols = r.cols;
+  const mon = cols && r.rows ? r.rows.map(l => { const o = {}; cols.forEach((c, i) => { o[c] = l[i]; }); return o; }) : (r.monitorias || []);
+  S.db = { usuarios: r.usuarios || [], atendentes: r.atendentes || [], monitorias: mon };
+}
+const fl0 = () => { const [de, ate] = periodoPreset('mes'); return { loja: '', atendente: '', perfil: '', servico: '', de, ate }; };
+async function aplicaPeriodo() {
+  msg('Carregando…', false, true);
+  try { await carregar(); msgOff(); } catch (e) { msg(e.message, true); }
+  if (S.view !== 'nova') render();
+}
+const atualizar = aplicaPeriodo;
+
+function sair() { S = { ...S, u: null, h: null, user: null, db: { usuarios: [], atendentes: [], monitorias: [] }, lojaSel: '', ult: 15, fl: { loja: '', atendente: '', perfil: '', servico: '', de: '', ate: '' } }; telaLogin(); }
+
+const navItens = () => ({
+  lider: [['nova', 'Nova monitoria'], ['loja', 'Minha loja']],
+  qualidade: [['geral', 'Panorama geral'], ['nova', 'Nova monitoria']],
+  admin: [['geral', 'Panorama geral'], ['equipes', 'Equipes']]
+}[S.user.perfil]);
+
+// ---- Estrutura ----
+function render() {
+  const v = S.view;
+  const corpo = { nova: viewNova, loja: viewPainel, geral: viewPainel, equipes: viewEquipes }[v]();
+  $('#app').innerHTML = `<header><div class="br"><h1>Monitoria presencial</h1>
+    <small>${esc(S.user.nome)}${S.user.loja ? ' · ' + esc(S.user.loja) : ''}</small></div>
+    <nav>${navItens().map(([k, t]) => `<button data-v="${k}" class="${k === v ? 'on' : ''}">${t}</button>`).join('')}</nav>
+    <div class="ac">${S.user.perfil === 'qualidade' ? '<button onclick="exportarPlanilha()">Exportar<span class="d"> Consolidado</span></button>' : ''}
+<button onclick="atualizar()">Atualizar</button><button onclick="sair()">Sair</button></div>
+</header><main>${corpo}</main>`;
+  if (v === 'nova') atualizaForm();
+}
+
+// ---- Formulário de monitoria (líder) ----
+const lojasAt = () => [...new Set(S.db.atendentes.map(a => a.loja))].filter(Boolean).sort();
+const optAt = (loja, todas) => S.db.atendentes.filter(a => todas || a.loja === loja).map(a => a.nome).sort().map(n => `<option>${esc(n)}</option>`).join('');
+
+function viewNova() {
+  const qual = S.user.perfil === 'qualidade';
+  const ats = S.db.atendentes;
+  return `<section><h2>Nova monitoria presencial${qual ? ' — Qualidade' : ''}</h2>
+    ${ats.length ? '' : `<p class="av">${qual ? 'Nenhum atendente cadastrado.' : 'Nenhum atendente cadastrado para a sua loja.'} Solicite o cadastro ao administrador.</p>`}
+    <div class="prog" aria-hidden="true"><div id="pb"></div></div><p class="vz" id="pt"></p>
+    <form id="fm">
+    <div class="g">
+      ${qual ? `<label>Loja<select name="loja" required><option value="">Selecione</option>${lojasAt().map(l => `<option ${l === S.lojaSel ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>` : ''}
+      <label>Atendente<select name="atendente" required><option value="">Selecione</option>${qual ? optAt(S.lojaSel) : optAt('', true)}</select></label>
+      <label>Serviço auditado<select name="servico" required><option value="">Selecione</option>${SERVICOS.map(x => `<option>${esc(x)}</option>`).join('')}</select></label>
+      <label>Nº da nota<input name="num_nota" maxlength="20" pattern="[A-Za-z0-9.\\-]{1,20}" title="Até 20 caracteres: letras, números, ponto ou hífen" autocomplete="off" required></label>
+      <label>Data<input type="date" name="data" value="${hoje()}" max="${hoje()}" required></label>
+    </div>
+    <ol class="it">${ITENS.map(([k, t, c]) => `<li><span>${t}${c ? '<b class="crit">zera</b>' : ''}</span>
+      <div class="sn"><label><input type="radio" name="${k}" value="S">Sim</label><label><input type="radio" name="${k}" value="N">Não</label></div></li>`).join('')}</ol>
+    <div class="g">
+      <label>Percepção do atendimento<select name="percepcao" required><option value="">Selecione</option>${PERCEPCOES.map(p => `<option>${p}</option>`).join('')}</select></label>
+      <label>Observações<textarea name="obs" rows="2" maxlength="500"></textarea></label>
+    </div>
+    <div class="nota" id="nt"></div>
+    <button class="btn">Salvar monitoria</button></form></section>`;
+}
+
+function lerForm() {
+  const f = new FormData($('#fm'));
+  return Object.fromEntries(f.entries());
+}
+
+function atualizaForm() {
+  const r = lerForm();
+  const campos = [...(S.user.perfil === 'qualidade' ? ['loja'] : []), 'atendente', 'servico', 'num_nota', 'percepcao', ...ITENS.map(i => i[0])];
+  const ok = campos.filter(k => r[k]).length;
+  $('#pb').style.width = ok / campos.length * 100 + '%';
+  $('#pt').textContent = `${ok} de ${campos.length} campos preenchidos`;
+  const resp = ITENS.filter(([k]) => r[k]).length;
+  const n = nota(r), zerou = ITENS.some(([k, , c]) => c && r[k] === 'N');
+  $('#nt').className = 'nota' + (zerou ? ' z' : '');
+  $('#nt').textContent = resp ? `Nota: ${(zerou ? 0 : n).toFixed(1).replace('.', ',')}${zerou ? ' — item eliminatório zera a monitoria' : ''}` : '';
+}
+
+async function salvarMonitoria() {
+  const r = lerForm();
+  const qual = S.user.perfil === 'qualidade';
+  const obrig = [...(qual ? ['loja'] : []), 'atendente', 'servico', 'num_nota', 'data', 'percepcao', ...ITENS.map(i => i[0])];
+  if (obrig.some(k => !r[k] || !String(r[k]).trim())) return msg('Preencha todos os campos obrigatórios e responda todos os itens.', true);
+  if (!SERVICOS.includes(r.servico)) return msg('Selecione um serviço válido.', true);
+  const num = r.num_nota.trim();
+  if (!/^[A-Za-z0-9.-]{1,20}$/.test(num)) return msg('Nº da nota inválido: use letras, números, ponto ou hífen (até 20 caracteres).', true);
+  const loja = qual ? r.loja : S.user.loja;
+  if (qual && !S.db.atendentes.some(a => a.nome === r.atendente && a.loja === loja)) return msg('O atendente não pertence à loja selecionada.', true);
+  const dup = S.db.monitorias.some(m => m.loja === loja && String(m.num_nota ?? '').trim().toLowerCase() === num.toLowerCase());
+  if (dup && !confirm('Já existe monitoria registrada para este Nº da nota nesta loja. Registrar novamente?')) return;
+  const reg = { ...r, loja, perfil_monitor: qual ? 'Qualidade' : 'Líder', servico: r.servico, num_nota: num, obs: (r.obs || '').trim(), id: uuid(), nota: nota(r), lider: S.user.usuario };
+  try {
+    const res = await api('salvar', { aba: 'monitorias', registro: reg });
+    if (qual) S.lojaSel = loja;
+    if (res && res.nota != null) reg.nota = res.nota;
+    S.db.monitorias.push(reg);
+    msg('Monitoria registrada.');
+    render();
+  } catch (e) { msg(e.message, true); }
+}
+
+// ---- Painel (líder: loja / Qualidade e admin: geral) ----
+function barras(linhas, fmt = v => v.toFixed(1).replace('.', ',')) {
+  if (!linhas.length) return '<p class="vz">Sem dados no período.</p>';
+  return linhas.map(([n, v, ex]) => `<div class="row"><span title="${esc(n)}">${esc(n)}</span><div class="bar"><div style="width:${Math.max(0, Math.min(100, v))}%"></div></div><em>${fmt(v)}${ex || ''}</em></div>`).join('');
+}
+
+const isoLocal = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+function periodoPreset(v) {
+  const h = new Date(), y = h.getFullYear(), m = h.getMonth();
+  const dias = n => { const d = new Date(h); d.setDate(d.getDate() + n); return d; };
+  if (v === 'hoje') return [isoLocal(h), isoLocal(h)];
+  if (v === '7') return [isoLocal(dias(-6)), isoLocal(h)];
+  if (v === '30') return [isoLocal(dias(-29)), isoLocal(h)];
+  if (v === 'mes') return [isoLocal(new Date(y, m, 1)), isoLocal(new Date(y, m + 1, 0))];
+  if (v === 'mesant') return [isoLocal(new Date(y, m - 1, 1)), isoLocal(new Date(y, m, 0))];
+  return periodoPreset('mes');
+}
+function limparFiltros() { S.fl = fl0(); aplicaPeriodo(); }
+const dataBRtxt = v => String(v).split('-').reverse().join('/');
+
+function viewPainel() {
+  const lider = S.user.perfil === 'lider';
+  const { loja, atendente, servico, de, ate } = S.fl;
+  const lojas = [...new Set([...S.db.monitorias.map(m => m.loja), ...S.db.atendentes.map(a => a.loja)])].filter(Boolean).sort();
+  const qual = S.user.perfil === 'qualidade';
+  const perfilMon = x => /qualidade/i.test(String(x.perfil_monitor || '')) ? 'Qualidade' : 'Líder';   // registros antigos (sem o campo) eram sempre do líder
+  const dia = x => String(x.data ?? '').slice(0, 10);
+  const base = S.db.monitorias.filter(x => (!loja || x.loja === loja) && (!atendente || x.atendente === atendente)
+    && (!servico || x.servico === servico) && (!de || dia(x) >= de) && (!ate || dia(x) <= ate));
+  const opcoesSvc = [...SERVICOS, ...new Set(S.db.monitorias.map(x => x.servico).filter(v => v && !SERVICOS.includes(v)))];
+  const ativos = [servico && 'Serviço: ' + servico, (de || ate) && 'Período: ' + (de ? dataBRtxt(de) : 'início') + ' a ' + (ate ? dataBRtxt(ate) : 'hoje')].filter(Boolean);
+  const pf = qual ? S.fl.perfil : '';
+  let m = pf ? base.filter(x => perfilMon(x) === pf) : base;
+  const nPf = { 'Líder': 0, 'Qualidade': 0 };
+  base.forEach(x => nPf[perfilMon(x)]++);
+  const lojaPf = {};
+  base.forEach(x => { const o = (lojaPf[x.loja] ||= { 'Líder': 0, 'Qualidade': 0 }); o[perfilMon(x)]++; });
+  const tabPf = qual && !loja ? `<section><h3>Monitorias por perfil e loja</h3>${Object.keys(lojaPf).length ? `<div class="tw"><table class="hm"><tr><th>Loja</th><th>Líder</th><th>Qualidade</th><th>Total</th></tr>${Object.entries(lojaPf).sort((a, b) => (b[1]['Líder'] + b[1].Qualidade) - (a[1]['Líder'] + a[1].Qualidade) || String(a[0]).localeCompare(String(b[0]))).map(([l, o]) => `<tr><td>${esc(l)}</td><td>${o['Líder']}</td><td>${o.Qualidade}</td><td>${o['Líder'] + o.Qualidade}</td></tr>`).join('')}<tr><th>Total</th><th>${nPf['Líder']}</th><th>${nPf.Qualidade}</th><th>${base.length}</th></tr></table></div>` : '<p class="vz">Sem dados no período.</p>'}</section>` : '';
+  const nomes = [...new Set(S.db.monitorias.filter(x => !loja || x.loja === loja).map(x => x.atendente))].sort();
+  const notas = m.map(x => +x.nota);
+  const por = (chave) => {
+    const g = {};
+    m.forEach(x => (g[x[chave]] ||= []).push(+x.nota));
+    return Object.entries(g).map(([n, a]) => [n, media(a), ` <small>(${a.length})</small>`]).sort((a, b) => b[1] - a[1]);
+  };
+  const meses = {};
+  m.forEach(x => (meses[String(x.data).slice(0, 7)] ||= []).push(+x.nota));
+  const evolucao = Object.keys(meses).sort().map(k => [k.split('-').reverse().join('/'), media(meses[k]), ` <small>(${meses[k].length})</small>`]);
+  const itens = ITENS.map(([k, t]) => [t, m.length ? m.filter(x => x[k] === 'S').length / m.length * 100 : 0]);
+  const percep = PERCEPCOES.map(p => [p, m.length ? m.filter(x => x.percepcao === p).length / m.length * 100 : 0, ` <small>(${m.filter(x => x.percepcao === p).length})</small>`]);
+  const zeradas = m.filter(x => +x.nota === 0).length;
+
+  // Acertos por serviço (%): itens "Sim" ÷ itens avaliados, conforme filtro de loja/atendente
+  const calor = (p, rgb) => `background:rgba(${rgb},${(Math.min(100, p) / 100 * 0.6).toFixed(2)})`;
+  const pctAc = a => a.length ? a.reduce((t, x) => t + ITENS.filter(([k]) => x[k] === 'S').length, 0) / (a.length * ITENS.length) * 100 : 0;
+  const svcs = [...SERVICOS, ...new Set(m.map(x => x.servico).filter(v => v && !SERVICOS.includes(v)))];
+  const porSvc = svcs.map(v => [v, m.filter(x => x.servico === v)]).filter(([, a]) => a.length);
+  const acSvc = porSvc.map(([v, a]) => [v, pctAc(a), ` <small>(${a.length})</small>`]);
+  const matSvc = porSvc.length ? `<div class="tw"><table class="hm"><tr><th>Serviço</th>${ITENS.map(i => `<th title="${esc(i[1])}">${i[3]}</th>`).join('')}</tr>${porSvc.map(([v, a]) => `<tr><td>${esc(v)} <small>(${a.length})</small></td>${ITENS.map(([k]) => { const p = a.filter(x => x[k] === 'S').length / a.length * 100; return `<td style="${calor(p, '0,164,67')}">${Math.round(p)}%</td>`; }).join('')}</tr>`).join('')}</table></div><p class="leg">Cada célula mostra o % de acerto do item dentro do serviço.</p>` : '';
+
+  // Recorrência de erros por atendente em cada item auditado
+  const grupos = {};
+  m.forEach(x => (grupos[x.loja + '|' + x.atendente] ||= []).push(x));
+  const rec = Object.values(grupos).map(a => {
+    const erros = ITENS.map(([k]) => a.filter(x => x[k] !== 'S').length);
+    const soma = erros.reduce((t, v) => t + v, 0);
+    return { n: a[0].atendente, l: a[0].loja, tot: a.length, erros, soma, reinc: erros.filter(v => v >= 2).length, taxa: soma / (a.length * ITENS.length) * 100 };
+  }).sort((x, y) => y.reinc - x.reinc || y.taxa - x.taxa || String(x.n).localeCompare(String(y.n)));
+  const tabRec = rec.length ? `<div class="tw"><table class="hm"><tr><th>Atendente</th>${lider ? '' : '<th>Loja</th>'}<th>Monit.</th>${ITENS.map(i => `<th title="${esc(i[1])}">${i[3]}</th>`).join('')}<th title="Itens com 2 ou mais erros">Reincid.</th><th>% erro</th></tr>${rec.map(r => `<tr><td>${esc(r.n)}</td>${lider ? '' : `<td>${esc(r.l)}</td>`}<td>${r.tot}</td>${r.erros.map((e, i) => `<td class="${e >= 2 ? 'b' : ''}" title="${esc(ITENS[i][1])} — erros: ${e} de ${r.tot}" style="${e ? calor(e / r.tot * 100, '179,38,30') : ''}">${e}/${r.tot}</td>`).join('')}<td class="${r.reinc ? 'b' : ''}">${r.reinc}</td><td>${Math.round(r.taxa)}%</td></tr>`).join('')}</table></div><p class="leg">Cada célula mostra em quantas monitorias o atendente errou o item (erros/total). Em negrito: reincidência (2 ou mais erros no mesmo item). "Reincid." conta os itens reincidentes. Ordenado do mais para o menos recorrente.</p>` : '<p class="vz">Sem dados no período.</p>';
+
+  return `<section><h2>${lider ? 'Minha loja — ' + esc(S.user.loja) : 'Panorama geral das lojas'}</h2>
+    <div class="g flt">
+      ${lider ? '' : `<label>Loja<select id="fl-loja"><option value="">Todas</option>${lojas.map(l => `<option ${l === loja ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`}
+      <label>Atendente<select id="fl-at"><option value="">Todos</option>${nomes.map(n => `<option ${n === atendente ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+      <label>Serviço<select id="fl-sv"><option value="">Todos</option>${opcoesSvc.map(v => `<option ${v === servico ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></label>
+      <label>Atalho de período<select id="fl-per"><option value="">Selecione</option><option value="hoje">Hoje</option><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option><option value="mes">Mês atual</option><option value="mesant">Mês anterior</option><option value="tudo">Todo o período</option></select></label>
+      <label>Data inicial<input type="date" id="fl-de" value="${esc(de)}" ${ate ? `max="${esc(ate)}"` : ''}></label>
+      <label>Data final<input type="date" id="fl-ate" value="${esc(ate)}" ${de ? `min="${esc(de)}"` : ''}></label>
+      ${qual ? `<label>Monitoria realizada por<select id="fl-pf"><option value="">Todos os perfis</option>${['Líder', 'Qualidade'].map(p => `<option ${p === pf ? 'selected' : ''}>${p}</option>`).join('')}</select></label>` : ''}
+    </div>
+    <p class="leg">Para ver um único dia, informe a mesma data em inicial e final. ${ativos.length ? '<b>Filtros ativos —</b> ' + esc(ativos.join(' · ')) + ' · ' : ''}<a href="#" onclick="limparFiltros(); return false;">Limpar filtros</a></p></section>
+    <div class="k"><div><b>${m.length}</b>Monitorias</div><div><b>${m.length ? media(notas).toFixed(1).replace('.', ',') : '–'}</b>Nota média</div><div><b>${m.length ? Math.round(zeradas / m.length * 100) + '%' : '–'}</b>Zeradas</div>${qual ? `<div><b>${nPf['Líder']}</b>Realizadas por Líder</div><div><b>${nPf.Qualidade}</b>Realizadas pela Qualidade</div>` : ''}</div>
+    ${tabPf}
+    ${lider || loja ? '' : `<section><h3>Nota média por loja</h3>${barras(por('loja'))}</section>`}
+    <section><h3>${lider ? 'Progresso por atendente' : 'Nota média por atendente'}</h3>${barras(por('atendente'))}</section>
+    <section><h3>Evolução mensal da nota média</h3>${barras(evolucao)}</section>
+    <section><h3>Acertos por item (%)</h3>${barras(itens, v => Math.round(v) + '%')}</section>
+    <section><h3>Acertos por serviço (%)</h3>${barras(acSvc, v => Math.round(v) + '%')}${matSvc}</section>
+    <section><h3>Recorrência de erros por atendente</h3>${tabRec}</section>
+    <section><h3>Percepção do atendimento</h3>${barras(percep, v => Math.round(v) + '%')}</section>
+    <section><h3>Últimas monitorias</h3>${m.length ? `<div class="tw"><table class="stk"><tr><th>Data</th><th>Loja</th><th>Atendente</th><th>Serviço</th><th>Nº nota</th><th>Percepção</th><th>Nota</th><th>Realizada por</th></tr>${[...m].sort((a, b) => String(b.data).localeCompare(String(a.data))).slice(0, S.ult || 15).map(x => `<tr><td data-l="Data">${esc(String(x.data).slice(0, 10).split('-').reverse().join('/'))}</td><td data-l="Loja">${esc(x.loja)}</td><td data-l="Atendente">${esc(x.atendente)}</td><td data-l="Serviço">${esc(x.servico)}</td><td data-l="Nº nota">${esc(x.num_nota)}</td><td data-l="Percepção">${esc(x.percepcao)}</td><td data-l="Nota">${(+x.nota).toFixed(1).replace('.', ',')}</td><td data-l="Realizada por">${perfilMon(x)}</td></tr>`).join('')}</table></div>${m.length > (S.ult || 15) ? `<p class="leg">Exibindo ${S.ult || 15} de ${m.length} monitorias · <a href="#" onclick="S.ult = (S.ult || 15) + 15; render(); return false;">Mostrar mais</a></p>` : ''}` : '<p class="vz">Nenhuma monitoria registrada.</p>'}</section>`;
+}
+
+// ---- Equipes (administrador) ----
+function viewEquipes() {
+  const { usuarios, atendentes } = S.db;
+  return `<section><h2>Cadastrar usuário</h2><form id="fu" autocomplete="off"><div class="g">
+      <label>Usuário<input name="usuario" pattern="[a-z0-9._\\-]{3,30}" title="3 a 30 caracteres: letras minúsculas, números, ponto, hífen ou sublinhado" required></label>
+      <label>Nome<input name="nome" maxlength="60" required></label>
+      <label>Perfil<select name="perfil"><option value="lider">Líder de loja</option><option value="qualidade">Qualidade</option><option value="admin">Administrador</option></select></label>
+      <label>Loja (somente líder)<input name="loja" maxlength="60"></label>
+      <label>Senha (mín. 8 caracteres)<input name="senha" type="password" minlength="8" required></label></div>
+    <button class="btn">Salvar usuário</button></form></section>
+    <section><h2>Cadastrar atendente</h2><form id="fa" autocomplete="off"><div class="g">
+      <label>Nome<input name="nome" maxlength="60" required></label>
+      <label>Loja<input name="loja" maxlength="60" required></label>
+      <label>Cargo<select name="cargo">${CARGOS.map(c => `<option>${c}</option>`).join('')}</select></label></div>
+    <button class="btn">Salvar atendente</button></form></section>
+    <section><h3>Usuários</h3><div class="tw"><table class="stk"><tr><th>Usuário</th><th>Nome</th><th>Perfil</th><th>Loja</th></tr>${usuarios.map(u => `<tr><td data-l="Usuário">${esc(u.usuario)}</td><td data-l="Nome">${esc(u.nome)}</td><td data-l="Perfil">${esc(u.perfil)}</td><td data-l="Loja">${esc(u.loja)}</td></tr>`).join('')}</table></div></section>
+    <section><h3>Atendentes</h3>${atendentes.length ? `<div class="tw"><table class="stk"><tr><th>Nome</th><th>Loja</th><th>Cargo</th></tr>${atendentes.map(a => `<tr><td data-l="Nome">${esc(a.nome)}</td><td data-l="Loja">${esc(a.loja)}</td><td data-l="Cargo">${esc(a.cargo || CARGOS[0])}</td></tr>`).join('')}</table></div>` : '<p class="vz">Nenhum atendente cadastrado.</p>'}</section>`;
+}
+
+async function salvarEquipe(aba, f) {
+  const r = Object.fromEntries(new FormData(f).entries());
+  let reg;
+  if (aba === 'usuarios') {
+    r.usuario = r.usuario.trim().toLowerCase();
+    if (r.perfil === 'lider' && !r.loja.trim()) return msg('Informe a loja do líder.', true);
+    reg = { usuario: r.usuario, nome: r.nome.trim(), perfil: r.perfil, loja: r.perfil === 'lider' ? r.loja.trim() : '', hash: await sha(r.usuario + ':' + r.senha) };
+  } else reg = { id: uuid(), nome: r.nome.trim(), loja: r.loja.trim(), cargo: CARGOS.includes(r.cargo) ? r.cargo : CARGOS[0] };
+  try {
+    await api('salvar', { aba, registro: reg });
+    await carregar();
+    msg('Cadastro salvo.');
+    render();
+  } catch (e) { msg(e.message, true); }
+}
+
+// ---- Eventos ----
+document.addEventListener('submit', async e => {
+  e.preventDefault();
+  const b = e.submitter || e.target.querySelector('button'), t0 = b && b.textContent;
+  if (b && b.disabled) return;
+  if (b) { b.disabled = true; b.textContent = e.target.id === 'login' ? 'Entrando…' : 'Salvando…'; }
+  try {
+    if (e.target.id === 'login') await entrar($('#lu').value, $('#ls').value);
+    else if (e.target.id === 'fm') await salvarMonitoria();
+    else if (e.target.id === 'fu') await salvarEquipe('usuarios', e.target);
+    else if (e.target.id === 'fa') await salvarEquipe('atendentes', e.target);
+  } catch (err) { msg(err.message, true); }
+  finally { if (b && b.isConnected) { b.disabled = false; b.textContent = t0; } }
+});
+document.addEventListener('input', e => { if (e.target.form && e.target.form.id === 'fm') atualizaForm(); });
+document.addEventListener('change', e => {
+  if (e.target.name === 'loja' && e.target.form && e.target.form.id === 'fm') {
+    S.lojaSel = e.target.value;
+    $('#fm [name=atendente]').innerHTML = '<option value="">Selecione</option>' + optAt(S.lojaSel);
+    atualizaForm();
+  }
+  if (e.target.id === 'fl-loja') { S.fl = { ...S.fl, loja: e.target.value, atendente: '' }; render(); }
+  if (e.target.id === 'fl-at') { S.fl.atendente = e.target.value; render(); }
+  if (e.target.id === 'fl-pf' && S.user.perfil === 'qualidade') { S.fl.perfil = e.target.value; render(); }
+  if (e.target.id === 'fl-sv') { S.fl.servico = e.target.value; render(); }
+  if (e.target.id === 'fl-de' || e.target.id === 'fl-ate' || (e.target.id === 'fl-per' && e.target.value)) {
+    const p = periodoPreset('mes');
+    if (e.target.id === 'fl-per') [S.fl.de, S.fl.ate] = periodoPreset(e.target.value);
+    else if (e.target.id === 'fl-de') S.fl.de = e.target.value || p[0];
+    else S.fl.ate = e.target.value || hoje();
+    if (S.fl.de > S.fl.ate) S.fl.de = S.fl.ate;
+    aplicaPeriodo();
+  }
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.v) { S.view = b.dataset.v; render(); }
+  if (b.dataset.a === 'sair') sair();
+});
+telaLogin();
+const aquece = () => { if (API_URL) fetch(API_URL + '?ping=1', { mode: 'no-cors', cache: 'no-store' }).catch(() => {}); };
+aquece();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) aquece(); });
+// ---- Exportação do Consolidado (.xlsx) — somente perfil Qualidade ----
+// Layout idêntico ao modelo "Consolidado Monitorias": título, data de atualização, cabeçalho verde (#033D38),
+// colunas Nome | Loja | Tipo | Distribuidora | Cargo | Nota | Data. Gerado no navegador (sem bibliotecas, por causa da CSP).
+const TIPO_LOJA = { 'lago sul': 'Loja', 'paranoa': 'Loja', 'planaltina': 'Loja', 'sao sebastiao': 'Loja',
+  'samambaia': 'Na Hora', 'brazlandia': 'Na Hora', 'ceilandia': 'Na Hora', 'gama': 'Na Hora', 'riacho fundo': 'Na Hora',
+  'rodoviaria': 'Na Hora', 'sobradinho': 'Na Hora', 'taguatinga': 'Na Hora', 'venancio 2000': 'Na Hora',
+  'ra': 'RA', 'procon': 'Procon', 'inss': 'INSS' };
+const semAcento = t => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+const DISTRIBUIDORA = 'Neoenergia Brasilia';
+
+const crcTab = (() => { const t = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = b => { let c = -1; for (let i = 0; i < b.length; i++) c = crcTab[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0; };
+
+function zipXlsx(arquivos) {
+  const enc = new TextEncoder(), partes = [], cd = [];
+  const u16 = v => [v & 255, v >> 8 & 255], u32 = v => [v & 255, v >> 8 & 255, v >> 16 & 255, v >>> 24 & 255];
+  const ag = new Date(), hr = ag.getHours() << 11 | ag.getMinutes() << 5 | ag.getSeconds() >> 1, dt = (ag.getFullYear() - 1980) << 9 | (ag.getMonth() + 1) << 5 | ag.getDate();
+  let off = 0;
+  for (const [nome, txt] of arquivos) {
+    const nb = enc.encode(nome), d = enc.encode(txt), c = crc32(d);
+    const h = [...u32(0x04034b50), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(hr), ...u16(dt), ...u32(c), ...u32(d.length), ...u32(d.length), ...u16(nb.length), ...u16(0)];
+    partes.push(new Uint8Array(h), nb, d);
+    cd.push(...u32(0x02014b50), ...u16(20), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(hr), ...u16(dt), ...u32(c), ...u32(d.length), ...u32(d.length), ...u16(nb.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(off), ...nb);
+    off += h.length + nb.length + d.length;
+  }
+  const cdb = new Uint8Array(cd);
+  const fim = new Uint8Array([...u32(0x06054b50), ...u16(0), ...u16(0), ...u16(arquivos.length), ...u16(arquivos.length), ...u32(cdb.length), ...u32(off), ...u16(0)]);
+  return new Blob([...partes, cdb, fim], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+
+const xe = t => String(t ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const txtCel = (r, st, v) => `<c r="${r}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${xe(v)}</t></is></c>`;
+const dataSerial = v => { const m = String(v ?? '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000 + 25569 : null; };
+const dataBR = d => String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear();
+
+function linhasConsolidado() {
+  const cargo = {};
+  S.db.atendentes.forEach(a => { cargo[a.loja + '|' + a.nome] = a.cargo; });
+  return [...S.db.monitorias].sort((a, b) => String(a.loja).localeCompare(String(b.loja), 'pt-BR') || String(a.atendente).localeCompare(String(b.atendente), 'pt-BR') || String(a.data).localeCompare(String(b.data)))
+    .map(x => ({
+      nome: String(x.atendente ?? '').toUpperCase(), loja: x.loja, tipo: TIPO_LOJA[semAcento(x.loja)] || 'Loja', dist: DISTRIBUIDORA,
+      cargo: cargo[x.loja + '|' + x.atendente] || CARGOS[0],
+      nota: Math.round(+x.nota * 10) / 100, data: dataSerial(x.data)
+    }));
+}
+
+function gerarXlsx(linhas, agora, ref = agora) {
+  const mes = String(ref.getMonth() + 1).padStart(2, '0') + ref.getFullYear();
+  const NS = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"';
+  const cab = ['Nome', 'Loja', 'Tipo', 'Distribuidora', 'Cargo', 'Nota', 'Data'];
+  const fim = 4 + linhas.length;
+  let rows = `<row r="2">${`<c r="A2" s="1"/>`}${txtCel('B2', 2, 'Consolidado monitorias - Neoenergia Presencial')}<c r="G2" s="1"/></row>`
+    + `<row r="3">${txtCel('B3', 3, 'Atualizado em ' + dataBR(agora))}<c r="D3" s="1"/><c r="E3" s="1"/><c r="F3" s="1"/><c r="G3" s="1"/></row>`
+    + `<row r="4">${cab.map((h, i) => txtCel('ABCDEFG'[i] + 4, 4, h)).join('')}</row>`;
+  linhas.forEach((l, i) => {
+    const n = i + 5;
+    rows += `<row r="${n}">${txtCel('A' + n, 5, l.nome)}${txtCel('B' + n, 6, l.loja)}${txtCel('C' + n, 6, l.tipo)}${txtCel('D' + n, 6, l.dist)}${txtCel('E' + n, 6, l.cargo)}`
+      + (Number.isFinite(l.nota) ? `<c r="F${n}" s="7"><v>${l.nota}</v></c>` : `<c r="F${n}" s="7"/>`)
+      + (l.data != null ? `<c r="G${n}" s="8"><v>${l.data}</v></c>` : `<c r="G${n}" s="8"/>`) + '</row>';
+  });
+  const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet ${NS}><sheetPr><outlinePr summaryBelow="0" summaryRight="0"/></sheetPr>`
+    + `<sheetViews><sheetView workbookViewId="0"><pane ySplit="4" topLeftCell="A5" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A5" sqref="A5"/></sheetView></sheetViews>`
+    + `<sheetFormatPr customHeight="1" defaultColWidth="12.63" defaultRowHeight="15.75"/>`
+    + `<cols><col customWidth="1" min="1" max="1" width="45.5"/><col customWidth="1" min="4" max="4" width="15.5"/><col customWidth="1" min="5" max="5" width="18.38"/><col customWidth="1" min="6" max="6" width="15.25"/><col customWidth="1" min="7" max="7" width="36.75"/><col hidden="1" min="8" max="26" width="12.63"/></cols>`
+    + `<sheetData>${rows}</sheetData><mergeCells count="3"><mergeCell ref="A2:A3"/><mergeCell ref="B2:F2"/><mergeCell ref="B3:C3"/></mergeCells></worksheet>`;
+  const bd = '<border><left style="thin"><color rgb="FF000000"/></left><right style="thin"><color rgb="FF000000"/></right><top style="thin"><color rgb="FF000000"/></top><bottom style="thin"><color rgb="FF000000"/></bottom></border>';
+  const xf = (font, fill, border, fmt, h, v) => `<xf numFmtId="${fmt}" fontId="${font}" fillId="${fill}" borderId="${border}" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyNumberFormat="1" applyAlignment="1"><alignment${h ? ` horizontal="${h}"` : ''} vertical="${v}"/></xf>`;
+  const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet ${NS}><numFmts count="1"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/></numFmts>`
+    + `<fonts count="6"><font><sz val="10"/><color rgb="FF000000"/><name val="Arial"/></font>`
+    + `<font><sz val="18"/><color rgb="FFF5F5F5"/><name val="Montserrat"/></font>`
+    + `<font><sz val="9"/><color rgb="FFF5F5F5"/><name val="Montserrat"/></font>`
+    + `<font><b/><sz val="10"/><color rgb="FFF5F5F5"/><name val="Montserrat"/></font>`
+    + `<font><sz val="11"/><color theme="1"/><name val="Aptos Narrow"/></font>`
+    + `<font><sz val="10"/><color rgb="FF000000"/><name val="Arial"/></font></fonts>`
+    + `<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>`
+    + `<fill><patternFill patternType="solid"><fgColor rgb="FF033D38"/><bgColor rgb="FF033D38"/></patternFill></fill>`
+    + `<fill><patternFill patternType="solid"><fgColor rgb="FFFFFFFF"/><bgColor rgb="FFFFFFFF"/></patternFill></fill></fills>`
+    + `<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>${bd}</borders>`
+    + `<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>`
+    + `<cellXfs count="9">${xf(0, 0, 0, 0, '', 'bottom')}${xf(0, 2, 0, 0, '', 'bottom')}${xf(1, 2, 0, 0, '', 'bottom')}${xf(2, 2, 0, 0, '', 'top')}${xf(3, 2, 0, 0, 'center', 'bottom')}`
+    + `${xf(4, 0, 1, 0, '', 'bottom')}${xf(5, 3, 1, 0, '', 'bottom')}${xf(5, 3, 1, 0, 'center', 'bottom')}${xf(5, 3, 1, 164, 'center', 'bottom')}</cellXfs>`
+    + `<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  return zipXlsx([
+    ['[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`],
+    ['_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook ${NS} xmlns:r="${R}"><sheets><sheet name="Consolidado Monitorias ${mes}" sheetId="1" r:id="rId1"/></sheets></workbook>`],
+    ['xl/_rels/workbook.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${R}/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml', styles],
+    ['xl/worksheets/sheet1.xml', sheet]
+  ]);
+}
+
+async function exportarPlanilha() {
+  if (!S.user || S.user.perfil !== 'qualidade') return msg('Exportação disponível somente para o perfil Qualidade.', true);
+  try {
+    await carregar();
+    const linhas = linhasConsolidado();
+    if (!linhas.length) return msg('Não há monitorias para exportar.', true);
+    const agora = new Date();
+    const link = document.createElement('a');
+    const ref = S.fl.de ? new Date(S.fl.de + 'T12:00:00') : agora;
+    link.href = URL.createObjectURL(gerarXlsx(linhas, agora, ref));
+    link.download = `Consolidado_Monitorias_${String(ref.getMonth() + 1).padStart(2, '0')}_${ref.getFullYear()}.xlsx`;
+    document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+    msg('Planilha exportada com sucesso!');
+  } catch (e) {
+    msg(e.message || 'Falha ao exportar.', true);
+  }
+}
+
+</script>
+</body>
+</html>
