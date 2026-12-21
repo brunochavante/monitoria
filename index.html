@@ -140,6 +140,7 @@ section{border-radius:12px;box-shadow:0 1px 2px rgba(0,63,42,.06)}
 .com-box h3{margin-bottom:4px}
 .com-box .vz{margin:0;padding:0}
 .so-imp{display:none}
+#com-status.erro{color:var(--er);font-weight:600}
 @media(max-width:640px){.com-acoes .btn,.com-box .btn{flex:1 1 100%}.pag{flex-wrap:wrap;justify-content:center}}
 @media print{header,.flt,.acoes-rel,.pag,#msg,#tb-q-lb{display:none}body{background:var(--b)}section{box-shadow:none;break-inside:avoid}.so-imp{display:block}.tw{overflow:visible}}
 </style>
@@ -176,7 +177,7 @@ function imagensCom() {
   if (!_comImgs) _comImgs = JSON.parse(document.getElementById('com-imgs').textContent);
   return _comImgs;
 }
-function descartaImagensCom() { _comImgs = null; const el = document.getElementById('com-imgs'); if (el) el.remove(); }
+function descartaImagensCom() { _comImgs = null; }
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // SHA-256: usa a API nativa quando existe (páginas https) e um cálculo próprio quando o arquivo é aberto
 // direto no celular (file:// / content://), onde o navegador não libera crypto.subtle. O resultado é idêntico.
@@ -571,7 +572,7 @@ function viewPainel() {
     <section><h3>Acertos por serviço (%)</h3>${barras(acSvc, v => Math.round(v) + '%')}${matSvc}</section>
     <section><h3>Recorrência de erros por atendente</h3>${tabRec}</section>
     <section><h3>Percepção do atendimento</h3>${rosca(percepQtd)}</section>
-    <section><h3>Monitorias detalhadas</h3><label id="tb-q-lb">Buscar<input id="tb-q" type="search" value="${esc(S.tb.q)}" placeholder="Loja, atendente, serviço, nº da nota" autocomplete="off"></label><div id="tb">${tabelaHtml()}</div></section>`;
+    <section><h3>Monitorias detalhadas</h3><div class="com-acoes acoes-rel"><button type="button" class="btn sec" onclick="exportarCsv()">Exportar CSV</button><button type="button" class="btn sec" onclick="imprimir()">Imprimir ou salvar PDF</button></div><label id="tb-q-lb">Buscar<input id="tb-q" type="search" value="${esc(S.tb.q)}" placeholder="Loja, atendente, serviço, nº da nota" autocomplete="off"></label><div id="tb">${tabelaHtml()}</div></section>`;
 }
 
 // ---- Equipes (administrador) ----
@@ -856,7 +857,10 @@ const Comunicacao = (() => {
     if (card?.url) URL.revokeObjectURL(card.url);
     card = null;
     const status = $('#com-status'), botoes = [...document.querySelectorAll('[data-com]')];
+    const botao = $('[data-com="lideres"]');
     botoes.forEach(b => { b.disabled = true; });
+    botao.textContent = 'Gerando…';
+    status.classList.remove('erro');
     $('#com-entrega').hidden = true;
     $('#com-preview').innerHTML = '';
     status.textContent = 'Consultando a auditoria da semana passada…';
@@ -877,10 +881,12 @@ const Comunicacao = (() => {
       status.textContent = `Card pronto · imagem ${sequencia + 1} de 8.`;
       sequencia = proximaImagem(sequencia);
     } catch (e) {
-      if (S.view === 'comunicacao') status.textContent = e.message || 'Não foi possível gerar o card. Tente novamente.';
+      status.classList.add('erro');
+      status.textContent = e.message || 'Não foi possível gerar o card. Tente novamente.';
     } finally {
       ocupado = false;
       botoes.forEach(b => { b.disabled = false; });
+      botao.textContent = 'Gerar card';
     }
   }
   function baixar() {
