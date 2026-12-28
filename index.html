@@ -223,7 +223,7 @@ const media = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0;
 const nota = r => ITENS.some(([k, , c]) => c && r[k] !== 'S') ? 0 : ITENS.reduce((s, [k]) => s + (r[k] === 'S' ? PESO : 0), 0);
 const hoje = () => isoLocal(new Date());
 
-let S = { tb: { q: '', o: 'data', d: -1, p: 0, todos: false }, ant: { de: '', ate: '', regs: [] }, reg: [], u: null, h: null, user: null, db: { usuarios: [], atendentes: [], monitorias: [] }, view: null, lojaSel: '', fl: { loja: '', atendente: '', perfil: '', servico: '', de: '', ate: '' } };
+let S = { tb: { q: '', o: 'data', d: -1, p: 0, todos: false }, ant: { de: '', ate: '', regs: [] }, reg: [], u: null, h: null, user: null, db: { usuarios: [], atendentes: [], monitorias: [] }, view: null, lojaSel: '', fl: { loja: '', atendente: '', perfil: '', modalidade: '', servico: '', de: '', ate: '' } };
 
 // ---- Camada de dados: Google Planilhas (Apps Script). A autenticação e as permissões são validadas no servidor. ----
 
@@ -290,7 +290,7 @@ async function carregar() {
   S.db = { usuarios: r.usuarios || [], atendentes: r.atendentes || [], monitorias: registros(r) };
   S.ant = ant;
 }
-const fl0 = () => { const [de, ate] = periodoPreset('mes'); return { loja: '', atendente: '', perfil: '', servico: '', de, ate }; };
+const fl0 = () => { const [de, ate] = periodoPreset('mes'); return { loja: '', atendente: '', perfil: '', modalidade: '', servico: '', de, ate }; };
 async function aplicaPeriodo() {
   msg('Carregando…', false, true);
   try { await carregar(); msgOff(); } catch (e) { msg(e.message, true); }
@@ -298,7 +298,7 @@ async function aplicaPeriodo() {
 }
 const atualizar = aplicaPeriodo;
 
-function sair() { Rank.limpar(); descartaImagensCom(); S = { ...S, u: null, h: null, user: null, db: { usuarios: [], atendentes: [], monitorias: [] }, lojaSel: '', fl: { loja: '', atendente: '', perfil: '', servico: '', de: '', ate: '' } }; telaLogin(); }
+function sair() { Rank.limpar(); descartaImagensCom(); S = { ...S, u: null, h: null, user: null, db: { usuarios: [], atendentes: [], monitorias: [] }, lojaSel: '', fl: { loja: '', atendente: '', perfil: '', modalidade: '', servico: '', de: '', ate: '' } }; telaLogin(); }
 
 const navItens = () => ({
   lider: [['nova', 'Nova monitoria'], ['loja', 'Minha loja']],
@@ -336,7 +336,7 @@ function viewNova() {
       <label>Atendente<select name="atendente" required><option value="">Selecione</option>${qual ? optAt(S.lojaSel) : optAt('', true)}</select></label>
       <label>Serviço auditado<select name="servico" required><option value="">Selecione</option>${SERVICOS.map(x => `<option>${esc(x)}</option>`).join('')}</select></label>
       <label>Nº da nota<input name="num_nota" maxlength="20" pattern="[A-Za-z0-9.\\-]{1,20}" title="Até 20 caracteres: letras, números, ponto ou hífen" autocomplete="off" required></label>
-      ${qual ? '<label>Modalidade da monitoria<select name="modalidade"><option value="SEMANAL">Semanal</option><option value="MENSAL">Mensal</option></select></label>' : ''}
+      ${qual ? '<label>Modalidade da monitoria<select name="modalidade"><option value="SEMANAL">Semanal</option><option value="MENSAL">Mensal</option><option value="CONTRATUAL">Contratual</option></select></label>' : ''}
       <label>Data<input type="date" name="data" value="${hoje()}" max="${hoje()}" required></label>
     </div>
     <ol class="it">${ITENS.map(([k, t, c]) => `<li><span>${t}${c ? '<b class="crit">zera</b>' : ''}</span>
@@ -410,6 +410,8 @@ function limparFiltros() { S.fl = fl0(); aplicaPeriodo(); }
 const dataBRtxt = v => String(v).split('-').reverse().join('/');
 
 const num = (v, d = 1) => v.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+const MODALIDADES = { SEMANAL: 'Semanal', MENSAL: 'Mensal', CONTRATUAL: 'Contratual' };
+const modMon = x => MODALIDADES[String(x.modalidade || '').toUpperCase()] || 'Semanal';   // registros sem o campo contam como Semanal, como no ranking
 const perfilMon = x => /qualidade/i.test(String(x.perfil_monitor || '')) ? 'Qualidade' : 'Líder';   // registros antigos (sem o campo) eram sempre do líder
 
 function variacao(atual, ant, pct) {
@@ -452,7 +454,8 @@ const COLS = [
   ['num_nota', 'Nº nota', x => String(x.num_nota ?? '')],
   ['percepcao', 'Percepção', x => String(x.percepcao ?? '')],
   ['nota', 'Nota', x => +x.nota],
-  ['perfil', 'Realizada por', perfilMon]
+  ['perfil', 'Realizada por', perfilMon],
+  ['modalidade', 'Modalidade', modMon]
 ];
 const exibe = (c, x) => { const v = c[2](x); return c[0] === 'data' ? dataBRtxt(v) : c[0] === 'nota' ? num(v) : v; };
 
@@ -500,14 +503,18 @@ function viewPainel() {
   const base = S.db.monitorias.filter(x => (!loja || x.loja === loja) && (!atendente || x.atendente === atendente)
     && (!servico || x.servico === servico) && (!de || dia(x) >= de) && (!ate || dia(x) <= ate));
   const opcoesSvc = [...SERVICOS, ...new Set(S.db.monitorias.map(x => x.servico).filter(v => v && !SERVICOS.includes(v)))];
-  const ativos = [servico && 'Serviço: ' + servico, (de || ate) && 'Período: ' + (de ? dataBRtxt(de) : 'início') + ' a ' + (ate ? dataBRtxt(ate) : 'hoje')].filter(Boolean);
+  const ativos = [!lider && S.fl.modalidade && 'Modalidade: ' + S.fl.modalidade, servico && 'Serviço: ' + servico, (de || ate) && 'Período: ' + (de ? dataBRtxt(de) : 'início') + ' a ' + (ate ? dataBRtxt(ate) : 'hoje')].filter(Boolean);
   const pf = qual ? S.fl.perfil : '';
-  let m = pf ? base.filter(x => perfilMon(x) === pf) : base;
+  const md = lider ? '' : S.fl.modalidade;
+  const porPf = pf ? base.filter(x => perfilMon(x) === pf) : base;
+  let m = md ? porPf.filter(x => modMon(x) === md) : porPf;
+  const nMod = Object.values(MODALIDADES).map(v => [v, porPf.filter(x => modMon(x) === v).length]);
   const nPf = { 'Líder': 0, 'Qualidade': 0 };
-  base.forEach(x => nPf[perfilMon(x)]++);
+  const baseMd = !lider && S.fl.modalidade ? base.filter(x => modMon(x) === S.fl.modalidade) : base;
+  baseMd.forEach(x => nPf[perfilMon(x)]++);
   const lojaPf = {};
-  base.forEach(x => { const o = (lojaPf[x.loja] ||= { 'Líder': 0, 'Qualidade': 0 }); o[perfilMon(x)]++; });
-  const tabPf = qual && !loja ? `<section><h3>Monitorias por perfil e loja</h3>${Object.keys(lojaPf).length ? `<div class="tw"><table class="hm"><tr><th>Loja</th><th>Líder</th><th>Qualidade</th><th>Total</th></tr>${Object.entries(lojaPf).sort((a, b) => (b[1]['Líder'] + b[1].Qualidade) - (a[1]['Líder'] + a[1].Qualidade) || String(a[0]).localeCompare(String(b[0]))).map(([l, o]) => `<tr><td>${esc(l)}</td><td>${o['Líder']}</td><td>${o.Qualidade}</td><td>${o['Líder'] + o.Qualidade}</td></tr>`).join('')}<tr><th>Total</th><th>${nPf['Líder']}</th><th>${nPf.Qualidade}</th><th>${base.length}</th></tr></table></div>` : '<p class="vz">Sem dados no período.</p>'}</section>` : '';
+  baseMd.forEach(x => { const o = (lojaPf[x.loja] ||= { 'Líder': 0, 'Qualidade': 0 }); o[perfilMon(x)]++; });
+  const tabPf = qual && !loja ? `<section><h3>Monitorias por perfil e loja</h3>${Object.keys(lojaPf).length ? `<div class="tw"><table class="hm"><tr><th>Loja</th><th>Líder</th><th>Qualidade</th><th>Total</th></tr>${Object.entries(lojaPf).sort((a, b) => (b[1]['Líder'] + b[1].Qualidade) - (a[1]['Líder'] + a[1].Qualidade) || String(a[0]).localeCompare(String(b[0]))).map(([l, o]) => `<tr><td>${esc(l)}</td><td>${o['Líder']}</td><td>${o.Qualidade}</td><td>${o['Líder'] + o.Qualidade}</td></tr>`).join('')}<tr><th>Total</th><th>${nPf['Líder']}</th><th>${nPf.Qualidade}</th><th>${baseMd.length}</th></tr></table></div>` : '<p class="vz">Sem dados no período.</p>'}</section>` : '';
   const nomes = [...new Set(S.db.monitorias.filter(x => !loja || x.loja === loja).map(x => x.atendente))].sort();
   const notas = m.map(x => +x.nota);
   const por = (chave) => {
@@ -523,7 +530,7 @@ function viewPainel() {
   const percepQtd = PERCEPCOES.map(p => [p, m.filter(x => x.percepcao === p).length]);
   const zeradas = m.filter(x => +x.nota === 0).length;
   const antBase = S.ant.regs.filter(x => (!loja || x.loja === loja) && (!atendente || x.atendente === atendente) && (!servico || x.servico === servico)
-    && (!pf || perfilMon(x) === pf) && dia(x) >= S.ant.de && dia(x) <= S.ant.ate);
+    && (!pf || perfilMon(x) === pf) && (!md || modMon(x) === md) && dia(x) >= S.ant.de && dia(x) <= S.ant.ate);
   const validas = notas.filter(Number.isFinite), cem = notas.filter(n => n === 100).length;
   const pct = n => m.length ? num(n / m.length * 100, 0) + '%' : '–';
   const kpis = `<div><b>${m.length}</b>Monitorias${variacao(m.length, antBase.length, true)}</div>
@@ -557,6 +564,7 @@ function viewPainel() {
       ${lider ? '' : `<label>Loja<select id="fl-loja"><option value="">Todas</option>${lojas.map(l => `<option ${l === loja ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`}
       <label>Atendente<select id="fl-at"><option value="">Todos</option>${nomes.map(n => `<option ${n === atendente ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
       <label>Serviço<select id="fl-sv"><option value="">Todos</option>${opcoesSvc.map(v => `<option ${v === servico ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></label>
+      ${lider ? '' : `<label>Modalidade<select id="fl-md"><option value="">Todas</option>${Object.values(MODALIDADES).map(v => `<option ${v === md ? 'selected' : ''}>${v}</option>`).join('')}</select></label>`}
       <label>Atalho de período<select id="fl-per"><option value="">Selecione</option><option value="hoje">Hoje</option><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option><option value="mes">Mês atual</option><option value="mesant">Mês anterior</option><option value="tudo">Todo o período</option></select></label>
       <label>Data inicial<input type="date" id="fl-de" value="${esc(de)}" ${ate ? `max="${esc(ate)}"` : ''}></label>
       <label>Data final<input type="date" id="fl-ate" value="${esc(ate)}" ${de ? `min="${esc(de)}"` : ''}></label>
@@ -564,6 +572,7 @@ function viewPainel() {
     </div>
     <p class="leg">Para ver um único dia, informe a mesma data em inicial e final. ${ativos.length ? '<b>Filtros ativos —</b> ' + esc(ativos.join(' · ')) + ' · ' : ''}<a href="#" onclick="limparFiltros(); return false;">Limpar filtros</a></p></section>
     <div class="k">${kpis}${qual ? `<div><b>${nPf['Líder']}</b>Realizadas por Líder</div><div><b>${nPf.Qualidade}</b>Realizadas pela Qualidade</div>` : ''}</div>
+    ${lider ? '' : `<section><h3>Monitorias por modalidade</h3><div class="k">${nMod.map(([v, q]) => `<div><b>${q}</b>${v}</div>`).join('')}</div></section>`}
     ${tabPf}
     ${lider || loja ? '' : `<section><h3>Nota média por loja</h3>${barras(por('loja'))}</section>`}
     <section><h3>${lider ? 'Progresso por atendente' : 'Nota média por atendente'}</h3>${barras(por('atendente'))}</section>
@@ -637,6 +646,7 @@ document.addEventListener('change', e => {
   if (e.target.id === 'fl-loja') { S.fl = { ...S.fl, loja: e.target.value, atendente: '' }; render(); }
   if (e.target.id === 'fl-at') { S.fl.atendente = e.target.value; render(); }
   if (e.target.id === 'fl-pf' && S.user.perfil === 'qualidade') { S.fl.perfil = e.target.value; render(); }
+  if (e.target.id === 'fl-md') { S.fl.modalidade = e.target.value; render(); }
   if (e.target.id === 'fl-sv') { S.fl.servico = e.target.value; render(); }
   if (e.target.id === 'fl-de' || e.target.id === 'fl-ate' || (e.target.id === 'fl-per' && e.target.value)) {
     const p = periodoPreset('mes');
@@ -922,7 +932,7 @@ const RK = (() => {
   const R = v => Math.round(v * 1e6) / 1e6;
   const avg = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0;
   const dia = r => String(r.data || '').slice(0, 10);
-  const modal = r => String(r.modalidade || 'SEMANAL').toUpperCase() === 'MENSAL' ? 'MENSAL' : 'SEMANAL';
+  const modal = r => { const v = String(r.modalidade || '').toUpperCase(); return v === 'MENSAL' || v === 'CONTRATUAL' ? v : 'SEMANAL'; };
   const completa = r => !!(r.loja && r.atendente && dia(r)) && ITENS.every(([k]) => r[k] === 'S' || r[k] === 'N');
   const elim = r => ITENS.filter(([k, , c]) => c && r[k] === 'N').map(i => i[3]);
   const nt = r => elim(r).length ? 0 : ITENS.reduce((s, [k]) => s + (r[k] === 'S' ? PESO : 0), 0);
@@ -1024,7 +1034,7 @@ const Rank = (() => {
     ['Por que lojas com poucas avaliações recebem ajuste estatístico', 'Uma loja com 4 monitorias e média 100% não é, estatisticamente, melhor que uma com 100 monitorias e média 95%. Por isso a classificação usa a média bayesiana: Nota ajustada = (média real × nº de monitorias + média da rede × peso de referência) ÷ (nº de monitorias + peso de referência). Com poucas monitorias a nota se aproxima da média da rede; com muitas, aproxima-se da média real da própria loja.'],
     ['Por que o volume não gera pontos extras', 'A quantidade de monitorias só aumenta a confiança no resultado. Não soma pontos. Aparece apenas como último critério de desempate (1º nota ajustada, 2º menor % de monitorias zeradas, 3º maior quantidade).'],
     ['Como funciona a classificação individual', 'Excelência: todas as monitorias do período com nota 100, nenhuma zerada e quantidade mínima configurada. Destaque Individual: melhor nota ajustada entre os que têm o mínimo de monitorias. Maior Evolução: maior melhora da média real sobre o período anterior equivalente, exigindo amostra mínima nos dois períodos. Empates reconhecem todos.'],
-    ['Como é calculado o ranking mensal', 'Usa somente monitorias da modalidade MENSAL no mês completo. O semanal usa somente as SEMANAIS da semana (segunda a domingo). Os rankings nunca se misturam nem completam um ao outro.'],
+    ['Como é calculado o ranking mensal', 'Usa somente monitorias da modalidade MENSAL no mês completo. O semanal usa somente as SEMANAIS da semana (segunda a domingo). Os rankings nunca se misturam nem completam um ao outro. Monitorias da modalidade CONTRATUAL não entram em nenhum dos dois.'],
     ['O que significa confiabilidade da amostra', 'Amostra insuficiente, em consolidação ou representativa, conforme a quantidade de monitorias da loja no período (limites configuráveis). Resultado com a rede abaixo do mínimo é marcado como PROVISÓRIO.']
   ];
 
