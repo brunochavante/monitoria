@@ -142,7 +142,13 @@ section{border-radius:12px;box-shadow:0 1px 2px rgba(0,63,42,.06)}
 .so-imp{display:none}
 #com-status.erro{color:var(--er);font-weight:600}
 @media(max-width:640px){.com-acoes .btn,.com-box .btn{flex:1 1 100%}.pag{flex-wrap:wrap;justify-content:center}}
-@media print{header,.flt,.acoes-rel,.pag,#msg,#tb-q-lb{display:none}body{background:var(--b)}section{box-shadow:none;break-inside:avoid}.so-imp{display:block}.tw{overflow:visible}}
+.ct-row{grid-template-columns:minmax(110px,200px) 1fr auto}
+.ct-row em{white-space:normal;text-align:right}
+details.ct-loja{border:1px solid var(--bd);border-radius:10px;padding:10px 14px;margin-bottom:10px;background:#fbfdfb}
+details.ct-loja summary{cursor:pointer;font-weight:700;color:var(--vd);min-height:32px}
+input[type=month]{min-height:42px}
+@media(max-width:640px){.ct-row{grid-template-columns:1fr}.ct-row em{text-align:left}}
+@media print{header,.flt,.acoes-rel,.pag,#msg,#tb-q-lb,.ct-acoes,.ct-filtros{display:none}body{background:var(--b)}section{box-shadow:none;break-inside:avoid}.so-imp{display:block}.tw{overflow:visible}}
 </style>
 </head>
 <body>
@@ -167,6 +173,71 @@ const CARGOS = ['Agente de Atendimento', 'Posso Ajudar'];
 const SERVICOS = ['Desligam. Definitivo', 'Vistoria / Ligação', 'Reclamação', 'Alt. de Titularidade'];
 const PERCEPCOES = ['Ótima', 'Boa', 'Regular', 'Ruim'];
 const PESO = 100 / ITENS.length;
+
+/*INICIO-CONTRATUAL*/
+// Tipo de monitoria: só Normal ou Contratual. Registros antigos SEMANAL/MENSAL ou sem o campo contam como Normal.
+const META_CONTRATUAL = 3;
+const normTxt = t => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+const ehContratual = x => String(x?.modalidade || '').trim().toUpperCase() === 'CONTRATUAL';
+const tipoMon = x => ehContratual(x) ? 'Contratual' : 'Normal';
+const elegivelContratual = a => normTxt(a?.cargo) !== 'posso ajudar';   // sem cargo conta como Agente, como no Consolidado
+const chaveAt = (loja, nome) => normTxt(loja) + '|' + normTxt(nome);
+
+// Panorama contratual do mês (mes = 'AAAA-MM'): meta = atendentes elegíveis × 3, teto de 3 por atendente.
+function resumoContratual(atendentes, monitorias, mes) {
+  const lojas = new Map(), elegiveis = new Map();
+  (atendentes || []).forEach(a => {
+    if (!a || !String(a.nome || '').trim() || !String(a.loja || '').trim()) return;
+    if (!lojas.has(a.loja)) lojas.set(a.loja, { loja: a.loja, ats: [] });
+    if (!elegivelContratual(a)) return;
+    const k = chaveAt(a.loja, a.nome);
+    if (elegiveis.has(k)) return;
+    const at = { nome: a.nome, loja: a.loja, feitas: 0 };
+    elegiveis.set(k, at);
+    lojas.get(a.loja).ats.push(at);
+  });
+  let fora = 0;
+  (monitorias || []).forEach(x => {
+    if (!ehContratual(x) || String(x.data || '').slice(0, 7) !== mes) return;
+    const at = elegiveis.get(chaveAt(x.loja, x.atendente));
+    if (at) at.feitas++; else fora++;   // não cadastrado ou Posso Ajudar: fora do % e sinalizado, sem inventar vínculo
+  });
+  const lista = [], semElegiveis = [];
+  lojas.forEach(l => {
+    if (!l.ats.length) { semElegiveis.push(l.loja); return; }
+    const ats = l.ats.map(a => {
+      const contadas = Math.min(a.feitas, META_CONTRATUAL);
+      return { nome: a.nome, feitas: a.feitas, contadas, faltam: META_CONTRATUAL - contadas, completa: contadas >= META_CONTRATUAL };
+    }).sort((a, b) => b.faltam - a.faltam || String(a.nome).localeCompare(String(b.nome), 'pt-BR'));
+    const meta = ats.length * META_CONTRATUAL;
+    const feitas = ats.reduce((t, a) => t + a.contadas, 0);
+    const pct = meta ? feitas / meta * 100 : 0;
+    lista.push({ loja: l.loja, ats, meta, feitas, pct, pctFalta: 100 - pct,
+      faltantes: ats.filter(a => !a.completa), completos: ats.filter(a => a.completa) });
+  });
+  lista.sort((a, b) => a.pct - b.pct || String(a.loja).localeCompare(String(b.loja), 'pt-BR'));
+  semElegiveis.sort((a, b) => String(a).localeCompare(String(b), 'pt-BR'));
+  const meta = lista.reduce((t, l) => t + l.meta, 0), feitas = lista.reduce((t, l) => t + l.feitas, 0);
+  const pct = meta ? feitas / meta * 100 : 0;
+  return { mes, lojas: lista, semElegiveis, fora,
+    rede: { meta, feitas, pct, pctFalta: 100 - pct,
+      completos: lista.reduce((t, l) => t + l.completos.length, 0),
+      faltantes: lista.reduce((t, l) => t + l.faltantes.length, 0) } };
+}
+
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const mesTxt = mes => { const m = String(mes || '').match(/^(\d{4})-(\d{2})$/); return m ? MESES[+m[2] - 1] + ' de ' + m[1] : String(mes || ''); };
+
+// Mensagem de cobrança ao líder (copiar e colar no WhatsApp: não há telefone no cadastro).
+function mensagemCobranca({ lider, loja, mes, pct, faltantes }) {
+  const pctTxt = (+pct).toFixed(1).replace('.', ',');
+  const linhas = (faltantes || []).map(a => `- ${a.nome}: faltam ${a.faltam} (${a.contadas}/3)`);
+  return [`Olá${lider ? ', ' + lider : ''}! Tudo bem?`,
+    `Sobre as monitorias contratuais de ${mesTxt(mes)} da loja ${loja}: estamos com ${pctTxt}% concluído.`,
+    'Ainda faltam concluir:', ...linhas,
+    'São 3 monitorias contratuais por atendente no mês. Consegue concluir as que faltam? Obrigado!'].join('\n');
+}
+/*FIM-CONTRATUAL*/
 
 const $ = s => document.querySelector(s);
 // ---- Perfil Qualidade: a aba Comunicação (e suas imagens) só existe para ele ----
@@ -294,23 +365,24 @@ const fl0 = () => { const [de, ate] = periodoPreset('mes'); return { loja: '', a
 async function aplicaPeriodo() {
   msg('Carregando…', false, true);
   try { await carregar(); msgOff(); } catch (e) { msg(e.message, true); }
+  if (S.view === 'contratual') { CT.regs = null; CT.erro = ''; }
   if (S.view !== 'nova') render();
 }
 const atualizar = aplicaPeriodo;
 
-function sair() { Rank.limpar(); descartaImagensCom(); S = { ...S, u: null, h: null, user: null, db: { usuarios: [], atendentes: [], monitorias: [] }, lojaSel: '', fl: { loja: '', atendente: '', perfil: '', modalidade: '', servico: '', de: '', ate: '' } }; telaLogin(); }
+function sair() { Rank.limpar(); CT = ctNovo(); descartaImagensCom(); S = { ...S, u: null, h: null, user: null, db: { usuarios: [], atendentes: [], monitorias: [] }, lojaSel: '', fl: { loja: '', atendente: '', perfil: '', modalidade: '', servico: '', de: '', ate: '' } }; telaLogin(); }
 
 const navItens = () => ({
   lider: [['nova', 'Nova monitoria'], ['loja', 'Minha loja']],
-  qualidade: [['geral', 'Panorama geral'], ['nova', 'Nova monitoria'], ['comunicacao', 'Comunicação']],
+  qualidade: [['geral', 'Panorama geral'], ['nova', 'Nova monitoria'], ['contratual', 'Contratual'], ['comunicacao', 'Comunicação']],
   admin: [['geral', 'Panorama geral'], ['equipes', 'Equipes']]
 }[S.user.perfil]);
 
 // ---- Estrutura ----
 function render() {
-  const v = (S.view === 'comunicacao' && !souQualidade()) ? navItens()[0][0] : S.view;
+  const v = ((S.view === 'comunicacao' || S.view === 'contratual') && !souQualidade()) ? navItens()[0][0] : S.view;
   S.view = v;
-  const corpo = { nova: viewNova, loja: viewPainel, geral: viewPainel, equipes: viewEquipes, comunicacao: () => Comunicacao.tela() }[v]();
+  const corpo = { nova: viewNova, loja: viewPainel, geral: viewPainel, equipes: viewEquipes, contratual: viewContratual, comunicacao: () => Comunicacao.tela() }[v]();
   $('#app').innerHTML = `<header><div class="br"><h1>Monitoria presencial</h1>
     <small>${esc(S.user.nome)}${S.user.loja ? ' · ' + esc(S.user.loja) : ''}</small></div>
     <nav>${navItens().map(([k, t]) => `<button data-v="${k}" class="${k === v ? 'on' : ''}"${k === v ? ' aria-current="page"' : ''}>${t}</button>`).join('')}</nav>
@@ -336,7 +408,7 @@ function viewNova() {
       <label>Atendente<select name="atendente" required><option value="">Selecione</option>${qual ? optAt(S.lojaSel) : optAt('', true)}</select></label>
       <label>Serviço auditado<select name="servico" required><option value="">Selecione</option>${SERVICOS.map(x => `<option>${esc(x)}</option>`).join('')}</select></label>
       <label>Nº da nota<input name="num_nota" maxlength="20" pattern="[A-Za-z0-9.\\-]{1,20}" title="Até 20 caracteres: letras, números, ponto ou hífen" autocomplete="off" required></label>
-      ${qual ? '<label>Modalidade da monitoria<select name="modalidade"><option value="SEMANAL">Semanal</option><option value="MENSAL">Mensal</option><option value="CONTRATUAL">Contratual</option></select></label>' : ''}
+      <label>Tipo de monitoria<select name="modalidade"><option value="SEMANAL">Normal</option><option value="CONTRATUAL">Contratual</option></select></label>
       <label>Data<input type="date" name="data" value="${hoje()}" max="${hoje()}" required></label>
     </div>
     <ol class="it">${ITENS.map(([k, t, c]) => `<li><span>${t}${c ? '<b class="crit">zera</b>' : ''}</span>
@@ -376,14 +448,21 @@ async function salvarMonitoria() {
   if (!/^[A-Za-z0-9.-]{1,20}$/.test(num)) return msg('Nº da nota inválido: use letras, números, ponto ou hífen (até 20 caracteres).', true);
   const loja = qual ? r.loja : S.user.loja;
   if (qual && !S.db.atendentes.some(a => a.nome === r.atendente && a.loja === loja)) return msg('O atendente não pertence à loja selecionada.', true);
+  // Normal grava o valor legado 'SEMANAL' (invisível ao usuário) para não quebrar a validação existente no Apps Script.
+  const modalidade = r.modalidade === 'CONTRATUAL' ? 'CONTRATUAL' : 'SEMANAL';
+  if (modalidade === 'CONTRATUAL') {
+    const cad = S.db.atendentes.find(a => chaveAt(a.loja, a.nome) === chaveAt(loja, r.atendente));
+    if (cad && !elegivelContratual(cad)) return msg('Monitoria contratual não se aplica ao cargo Posso Ajudar. Selecione o tipo Normal.', true);
+  }
   const dup = S.db.monitorias.some(m => m.loja === loja && String(m.num_nota ?? '').trim().toLowerCase() === num.toLowerCase());
   if (dup && !confirm('Já existe monitoria registrada para este Nº da nota nesta loja. Registrar novamente?')) return;
-  const reg = { ...r, loja, perfil_monitor: qual ? 'Qualidade' : 'Líder', servico: r.servico, num_nota: num, obs: (r.obs || '').trim(), id: uuid(), nota: nota(r), lider: S.user.usuario };
+  const reg = { ...r, loja, modalidade, perfil_monitor: qual ? 'Qualidade' : 'Líder', servico: r.servico, num_nota: num, obs: (r.obs || '').trim(), id: uuid(), nota: nota(r), lider: S.user.usuario };
   try {
     const res = await api('salvar', { aba: 'monitorias', registro: reg });
     if (qual) S.lojaSel = loja;
     if (res && res.nota != null) reg.nota = res.nota;
     S.db.monitorias.push(reg);
+    if (modalidade === 'CONTRATUAL') CT.regs = null;   // aba Contratual recarrega na próxima abertura
     msg('Monitoria registrada.');
     render();
   } catch (e) { msg(e.message, true); }
@@ -410,8 +489,8 @@ function limparFiltros() { S.fl = fl0(); aplicaPeriodo(); }
 const dataBRtxt = v => String(v).split('-').reverse().join('/');
 
 const num = (v, d = 1) => v.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
-const MODALIDADES = { SEMANAL: 'Semanal', MENSAL: 'Mensal', CONTRATUAL: 'Contratual' };
-const modMon = x => MODALIDADES[String(x.modalidade || '').toUpperCase()] || 'Semanal';   // registros sem o campo contam como Semanal, como no ranking
+const MODALIDADES = ['Normal', 'Contratual'];
+const modMon = tipoMon;   // SEMANAL/MENSAL/sem campo = Normal; CONTRATUAL = Contratual
 const perfilMon = x => /qualidade/i.test(String(x.perfil_monitor || '')) ? 'Qualidade' : 'Líder';   // registros antigos (sem o campo) eram sempre do líder
 
 function variacao(atual, ant, pct) {
@@ -455,7 +534,7 @@ const COLS = [
   ['percepcao', 'Percepção', x => String(x.percepcao ?? '')],
   ['nota', 'Nota', x => +x.nota],
   ['perfil', 'Realizada por', perfilMon],
-  ['modalidade', 'Modalidade', modMon]
+  ['modalidade', 'Tipo', modMon]
 ];
 const exibe = (c, x) => { const v = c[2](x); return c[0] === 'data' ? dataBRtxt(v) : c[0] === 'nota' ? num(v) : v; };
 
@@ -479,12 +558,16 @@ function salvarArquivo(blob, nome) {
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }
 
-function exportarCsv() {
-  if (!S.reg.length) return msg('Não há monitorias no filtro atual.', true);
+function exportarCsvDe(regs, nome) {
+  if (!regs.length) return msg('Não há monitorias para exportar.', true);
   const cab = [...COLS.map(c => c[1]), ...ITENS.map(i => i[3]), 'Observações'];
   const cel = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-  const linhas = S.reg.map(x => [...COLS.map(c => exibe(c, x)), ...ITENS.map(([k]) => x[k] === 'S' ? 'Sim' : 'Não'), x.obs]);
-  salvarArquivo(new Blob(['\ufeff' + [cab, ...linhas].map(l => l.map(cel).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' }), `monitorias_${hoje()}.csv`);
+  const linhas = regs.map(x => [...COLS.map(c => exibe(c, x)), ...ITENS.map(([k]) => x[k] === 'S' ? 'Sim' : 'Não'), x.obs]);
+  salvarArquivo(new Blob(['\ufeff' + [cab, ...linhas].map(l => l.map(cel).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' }), nome);
+}
+function exportarCsv() {
+  if (!S.reg.length) return msg('Não há monitorias no filtro atual.', true);
+  exportarCsvDe(S.reg, `monitorias_${hoje()}.csv`);
 }
 
 function imprimir() {
@@ -503,14 +586,14 @@ function viewPainel() {
   const base = S.db.monitorias.filter(x => (!loja || x.loja === loja) && (!atendente || x.atendente === atendente)
     && (!servico || x.servico === servico) && (!de || dia(x) >= de) && (!ate || dia(x) <= ate));
   const opcoesSvc = [...SERVICOS, ...new Set(S.db.monitorias.map(x => x.servico).filter(v => v && !SERVICOS.includes(v)))];
-  const ativos = [!lider && S.fl.modalidade && 'Modalidade: ' + S.fl.modalidade, servico && 'Serviço: ' + servico, (de || ate) && 'Período: ' + (de ? dataBRtxt(de) : 'início') + ' a ' + (ate ? dataBRtxt(ate) : 'hoje')].filter(Boolean);
+  const ativos = [S.fl.modalidade && 'Tipo: ' + S.fl.modalidade, servico && 'Serviço: ' + servico, (de || ate) && 'Período: ' + (de ? dataBRtxt(de) : 'início') + ' a ' + (ate ? dataBRtxt(ate) : 'hoje')].filter(Boolean);
   const pf = qual ? S.fl.perfil : '';
-  const md = lider ? '' : S.fl.modalidade;
+  const md = S.fl.modalidade;
   const porPf = pf ? base.filter(x => perfilMon(x) === pf) : base;
   let m = md ? porPf.filter(x => modMon(x) === md) : porPf;
-  const nMod = Object.values(MODALIDADES).map(v => [v, porPf.filter(x => modMon(x) === v).length]);
+  const nMod = MODALIDADES.map(v => [v, porPf.filter(x => modMon(x) === v).length]);
   const nPf = { 'Líder': 0, 'Qualidade': 0 };
-  const baseMd = !lider && S.fl.modalidade ? base.filter(x => modMon(x) === S.fl.modalidade) : base;
+  const baseMd = S.fl.modalidade ? base.filter(x => modMon(x) === S.fl.modalidade) : base;
   baseMd.forEach(x => nPf[perfilMon(x)]++);
   const lojaPf = {};
   baseMd.forEach(x => { const o = (lojaPf[x.loja] ||= { 'Líder': 0, 'Qualidade': 0 }); o[perfilMon(x)]++; });
@@ -564,7 +647,7 @@ function viewPainel() {
       ${lider ? '' : `<label>Loja<select id="fl-loja"><option value="">Todas</option>${lojas.map(l => `<option ${l === loja ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`}
       <label>Atendente<select id="fl-at"><option value="">Todos</option>${nomes.map(n => `<option ${n === atendente ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
       <label>Serviço<select id="fl-sv"><option value="">Todos</option>${opcoesSvc.map(v => `<option ${v === servico ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></label>
-      ${lider ? '' : `<label>Modalidade<select id="fl-md"><option value="">Todas</option>${Object.values(MODALIDADES).map(v => `<option ${v === md ? 'selected' : ''}>${v}</option>`).join('')}</select></label>`}
+      <label>Tipo de monitoria<select id="fl-md"><option value="">Todas</option>${MODALIDADES.map(v => `<option ${v === md ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
       <label>Atalho de período<select id="fl-per"><option value="">Selecione</option><option value="hoje">Hoje</option><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option><option value="mes">Mês atual</option><option value="mesant">Mês anterior</option><option value="tudo">Todo o período</option></select></label>
       <label>Data inicial<input type="date" id="fl-de" value="${esc(de)}" ${ate ? `max="${esc(ate)}"` : ''}></label>
       <label>Data final<input type="date" id="fl-ate" value="${esc(ate)}" ${de ? `min="${esc(de)}"` : ''}></label>
@@ -572,7 +655,7 @@ function viewPainel() {
     </div>
     <p class="leg">Para ver um único dia, informe a mesma data em inicial e final. ${ativos.length ? '<b>Filtros ativos —</b> ' + esc(ativos.join(' · ')) + ' · ' : ''}<a href="#" onclick="limparFiltros(); return false;">Limpar filtros</a></p></section>
     <div class="k">${kpis}${qual ? `<div><b>${nPf['Líder']}</b>Realizadas por Líder</div><div><b>${nPf.Qualidade}</b>Realizadas pela Qualidade</div>` : ''}</div>
-    ${lider ? '' : `<section><h3>Monitorias por modalidade</h3><div class="k">${nMod.map(([v, q]) => `<div><b>${q}</b>${v}</div>`).join('')}</div></section>`}
+    <section><h3>Monitorias por tipo</h3><div class="k">${nMod.map(([v, q]) => `<div><b>${q}</b>${v}</div>`).join('')}</div></section>
     ${tabPf}
     ${lider || loja ? '' : `<section><h3>Nota média por loja</h3>${barras(por('loja'))}</section>`}
     <section><h3>${lider ? 'Progresso por atendente' : 'Nota média por atendente'}</h3>${barras(por('atendente'))}</section>
@@ -703,10 +786,10 @@ const txtCel = (r, st, v) => `<c r="${r}" s="${st}" t="inlineStr"><is><t xml:spa
 const dataSerial = v => { const m = String(v ?? '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000 + 25569 : null; };
 const dataBR = d => String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear();
 
-function linhasConsolidado() {
+function linhasConsolidado(fonte) {
   const cargo = {};
   S.db.atendentes.forEach(a => { cargo[a.loja + '|' + a.nome] = a.cargo; });
-  return [...S.db.monitorias].sort((a, b) => String(a.loja).localeCompare(String(b.loja), 'pt-BR') || String(a.atendente).localeCompare(String(b.atendente), 'pt-BR') || String(a.data).localeCompare(String(b.data)))
+  return [...(fonte || S.db.monitorias)].sort((a, b) => String(a.loja).localeCompare(String(b.loja), 'pt-BR') || String(a.atendente).localeCompare(String(b.atendente), 'pt-BR') || String(a.data).localeCompare(String(b.data)))
     .map(x => ({
       nome: String(x.atendente ?? '').toUpperCase(), loja: x.loja, tipo: TIPO_LOJA[semAcento(x.loja)] || 'Loja', dist: DISTRIBUIDORA,
       cargo: cargo[x.loja + '|' + x.atendente] || CARGOS[0],
@@ -779,6 +862,126 @@ async function exportarPlanilha() {
     msg(e.message || 'Falha ao exportar.', true);
   }
 }
+
+
+// ---- Aba Contratual (somente Qualidade): meta de 3 por atendente/mês, panorama, cobrança e relatórios ----
+const mesAtual = () => hoje().slice(0, 7);
+const ctNovo = () => ({ mes: mesAtual(), regs: null, erro: '', carregando: false, resumo: null });
+let CT = ctNovo();
+const regsContratuais = () => (CT.regs || []).filter(x => ehContratual(x) && String(x.data || '').slice(0, 7) === CT.mes);
+
+async function carregarContratual() {
+  if (CT.carregando || CT.regs) return;
+  CT.carregando = true;
+  const mes = CT.mes, [y, m] = mes.split('-').map(Number);
+  try {
+    const r = await api('dados', { de: mes + '-01', ate: isoLocal(new Date(y, m, 0)) });
+    if (CT.mes === mes) { CT.regs = registros(r); CT.erro = ''; }
+  } catch (e) {
+    if (CT.mes === mes) CT.erro = e.message || 'Não foi possível carregar as monitorias do mês.';
+  } finally {
+    CT.carregando = false;
+    if (S.view === 'contratual' && souQualidade()) render();
+  }
+}
+
+function viewContratual() {
+  if (!souQualidade()) return '';
+  if (!CT.regs && !CT.erro) carregarContratual();
+  const cab = `<section><h2>Contratual — meta mensal</h2>
+    <p class="vz">São ${META_CONTRATUAL} monitorias contratuais obrigatórias por atendente no mês (cargo Posso Ajudar não entra). Monitoria extra de um atendente não compensa a que falta de outro.</p>
+    <div class="g ct-filtros"><label>Mês<input type="month" id="ct-mes" value="${esc(CT.mes)}" max="${mesAtual()}"></label></div>
+    <div class="com-acoes ct-acoes"><button type="button" class="btn sec" data-ct="xlsx">Consolidado Excel (contratuais)</button><button type="button" class="btn sec" data-ct="csv">Exportar CSV</button><button type="button" class="btn sec" data-ct="imprimir">Imprimir ou salvar PDF</button></div></section>`;
+  if (CT.erro) return cab + `<section><p class="av">Erro ao carregar: ${esc(CT.erro)}</p><button type="button" class="btn" data-ct="tentar">Tentar novamente</button></section>`;
+  if (!CT.regs) return cab + '<section><p class="vz" role="status">Carregando monitorias de ' + esc(mesTxt(CT.mes)) + '…</p></section>';
+  const r = CT.resumo = resumoContratual(S.db.atendentes, CT.regs, CT.mes);
+  if (!r.lojas.length) return cab + `<section><p class="vz">Nenhum atendente elegível cadastrado para a meta contratual${r.semElegiveis.length ? ' (sem atendentes elegíveis: ' + esc(r.semElegiveis.join(', ')) + ')' : ''}.</p></section>`;
+  const kpis = `<div class="k">
+    <div><b>${num(r.rede.pct)}%</b>Concluído na rede</div>
+    <div><b>${num(r.rede.pctFalta)}%</b>Falta concluir</div>
+    <div><b>${r.rede.feitas}/${r.rede.meta}</b>Feitas / meta</div>
+    <div><b>${r.rede.completos}</b>Atendentes completos (3/3)</div>
+    <div><b>${r.rede.faltantes}</b>Atendentes faltantes</div></div>`;
+  const avisos = [
+    r.fora ? `<p class="av">${r.fora} monitoria(s) contratual(is) do mês não entraram no cálculo por serem de atendente não cadastrado ou do cargo Posso Ajudar. Confira o cadastro se isso não era esperado.</p>` : '',
+    r.semElegiveis.length ? `<p class="av">Lojas sem atendentes elegíveis (fora do gráfico): ${esc(r.semElegiveis.join(', '))}.</p>` : ''
+  ].join('');
+  const grafico = r.lojas.map(l => `<div class="row ct-row"><span title="${esc(l.loja)}">${esc(l.loja)}</span>
+    <div class="bar" role="img" aria-label="${esc(l.loja)}: ${num(l.pct)}% concluído, ${num(l.pctFalta)}% falta, ${l.feitas} de ${l.meta}"><div style="width:${Math.max(0, Math.min(100, l.pct))}%"></div></div>
+    <em>${num(l.pct)}% concluído · ${num(l.pctFalta)}% falta · ${l.feitas}/${l.meta}</em></div>`).join('');
+  const detalhe = r.lojas.map(l => `<details class="ct-loja"><summary>${esc(l.loja)} — ${num(l.pct)}% concluído (${l.feitas}/${l.meta}) · ${l.faltantes.length} faltante(s)</summary>
+    ${l.faltantes.length ? `<div class="tw"><table><tr><th>Atendente</th><th>Feitas</th><th>Faltam</th></tr>
+      ${l.faltantes.map(a => `<tr><td>${esc(a.nome)}</td><td>${a.contadas}/3</td><td>${a.faltam}</td></tr>`).join('')}</table></div>
+      <div class="com-acoes ct-acoes"><button type="button" class="btn" data-ct-cobrar="${esc(l.loja)}">Cobrar líder</button></div>
+      <p class="leg">Copia a mensagem pronta para colar no WhatsApp (não há telefone do líder no cadastro).</p>`
+      : '<p class="vz">Meta completa nesta loja.</p>'}
+    ${l.completos.length ? `<p class="leg">Já completaram (3/3): ${esc(l.completos.map(a => a.nome).join(', '))}.</p>` : ''}
+    </details>`).join('');
+  return cab + kpis + avisos +
+    `<section><h3>Concluído × falta por loja — ${esc(mesTxt(CT.mes))}</h3>${grafico}
+     <p class="leg">Ordenado da loja mais atrasada para a mais adiantada. A parte verde da barra é o % concluído; o restante é o % que falta.</p></section>
+     <section><h3>Quem ainda falta concluir</h3>${detalhe}</section>`;
+}
+
+async function copiarTexto(txt) {
+  try { await navigator.clipboard.writeText(txt); return true; } catch { /* tenta o caminho antigo */ }
+  const ta = document.createElement('textarea');
+  ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.append(ta); ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch { ok = false; }
+  ta.remove();
+  return ok;
+}
+
+async function cobrarLider(loja, botao) {
+  const l = CT.resumo && CT.resumo.lojas.find(x => x.loja === loja);
+  if (!l || !l.faltantes.length) return msg('Nenhum faltante nesta loja.', true);
+  const lider = (S.db.usuarios || []).find(u => normTxt(u.perfil) === 'lider' && normTxt(u.loja) === normTxt(loja));
+  const txt = mensagemCobranca({ lider: lider ? lider.nome : '', loja: l.loja, mes: CT.mes, pct: l.pct, faltantes: l.faltantes });
+  if (await copiarTexto(txt)) {
+    const t0 = botao.textContent;
+    botao.textContent = 'Mensagem copiada ✓';
+    setTimeout(() => { if (botao.isConnected) botao.textContent = t0; }, 3000);
+    msg('Mensagem de cobrança copiada. Cole no WhatsApp do líder.');
+  } else {
+    prompt('Não foi possível copiar automaticamente. Copie a mensagem abaixo:', txt);
+  }
+}
+
+function exportarContratualXlsx() {
+  if (!souQualidade()) return msg('Exportação disponível somente para o perfil Qualidade.', true);
+  const regs = regsContratuais();
+  if (!regs.length) return msg('Não há monitorias contratuais neste mês para exportar.', true);
+  const [y, m] = CT.mes.split('-').map(Number);
+  salvarArquivo(gerarXlsx(linhasConsolidado(regs), new Date(), new Date(y, m - 1, 1)),
+    `Consolidado_Contratual_${String(m).padStart(2, '0')}_${y}.xlsx`);
+  msg('Consolidado contratual exportado com sucesso!');
+}
+
+document.addEventListener('change', e => {
+  if (e.target.id === 'ct-mes' && souQualidade() && /^\d{4}-\d{2}$/.test(e.target.value)) {
+    CT = { ...ctNovo(), mes: e.target.value };
+    render();
+  }
+  if (e.target.id === 'rk-tipo') {
+    const livre = e.target.value === 'LIVRE';
+    const ref = $('#rk-ref-wrap'), per = $('#rk-livre-wrap');
+    if (ref) ref.hidden = livre;
+    if (per) per.hidden = !livre;
+  }
+});
+document.addEventListener('click', e => {
+  const cobrar = e.target.closest('[data-ct-cobrar]');
+  if (cobrar && souQualidade()) return cobrarLider(cobrar.dataset.ctCobrar, cobrar);
+  const b = e.target.closest('[data-ct]');
+  if (!b || !souQualidade()) return;
+  const a = b.dataset.ct;
+  if (a === 'xlsx') exportarContratualXlsx();
+  else if (a === 'csv') exportarCsvDe(regsContratuais(), `monitorias_contratuais_${CT.mes}.csv`);
+  else if (a === 'imprimir') { document.querySelectorAll('details.ct-loja').forEach(d => { d.open = true; }); window.print(); }
+  else if (a === 'tentar') { CT.regs = null; CT.erro = ''; render(); }
+});
 
 'use strict';
 const Comunicacao = (() => {
@@ -932,20 +1135,21 @@ const RK = (() => {
   const R = v => Math.round(v * 1e6) / 1e6;
   const avg = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0;
   const dia = r => String(r.data || '').slice(0, 10);
-  const modal = r => { const v = String(r.modalidade || '').toUpperCase(); return v === 'MENSAL' || v === 'CONTRATUAL' ? v : 'SEMANAL'; };
+  const modal = r => String(r.modalidade || '').trim().toUpperCase() === 'CONTRATUAL' ? 'CONTRATUAL' : 'NORMAL';   // SEMANAL/MENSAL/sem campo = Normal
   const completa = r => !!(r.loja && r.atendente && dia(r)) && ITENS.every(([k]) => r[k] === 'S' || r[k] === 'N');
   const elim = r => ITENS.filter(([k, , c]) => c && r[k] === 'N').map(i => i[3]);
   const nt = r => elim(r).length ? 0 : ITENS.reduce((s, [k]) => s + (r[k] === 'S' ? PESO : 0), 0);
-  const sel = (regs, mod, p) => {
+  const sel = (regs, p) => {   // Normal + Contratual entram no ranking; o recorte é só o período
     const vistos = new Set();
     return regs.filter(r => {
-      if (!completa(r) || modal(r) !== mod || dia(r) < p[0] || dia(r) > p[1]) return false;
+      if (!completa(r) || dia(r) < p[0] || dia(r) > p[1]) return false;
       if (r.id) { if (vistos.has(r.id)) return false; vistos.add(r.id); }
       return true;
     });
   };
   const bayes = (m, n, mu, k) => (m * n + mu * k) / (n + k);
-  const conf = (n, mod, c) => n < c.conf[mod][0] ? 'Amostra insuficiente' : n < c.conf[mod][1] ? 'Amostra em consolidação' : 'Amostra representativa';
+  const diasPeriodo = p => Math.round((new Date(p[1] + 'T12:00:00') - new Date(p[0] + 'T12:00:00')) / 864e5) + 1;
+  const conf = (n, dias, c) => { const lim = dias <= 10 ? c.conf.SEMANAL : c.conf.MENSAL; return n < lim[0] ? 'Amostra insuficiente' : n < lim[1] ? 'Amostra em consolidação' : 'Amostra representativa'; };
   function posicoes(l, cmp) {
     const nm = x => String(x.nome || x.loja);
     l.sort((a, b) => cmp(a, b) || nm(a).localeCompare(nm(b), 'pt-BR'));
@@ -954,9 +1158,15 @@ const RK = (() => {
     return l;
   }
   const topo = (l, cmp) => { const s = [...l].sort(cmp); return s.filter(x => !cmp(s[0], x)); };
-  function periodo(mod, ref) {
+  function periodo(tipo, ref, livre) {
+    if (tipo === 'LIVRE') {
+      const de = livre.de, ate = livre.ate, dias = diasPeriodo([de, ate]);
+      const af = new Date(de + 'T12:00:00'); af.setDate(af.getDate() - 1);
+      const ai = new Date(af); ai.setDate(ai.getDate() - dias + 1);
+      return { per: [de, ate], ant: [isoLocal(ai), isoLocal(af)] };
+    }
     const d = new Date(ref + 'T12:00:00');
-    if (mod === 'MENSAL') {
+    if (tipo === 'MES' || tipo === 'MENSAL') {
       const y = d.getFullYear(), m = d.getMonth();
       return { per: [isoLocal(new Date(y, m, 1)), isoLocal(new Date(y, m + 1, 0))], ant: [isoLocal(new Date(y, m - 1, 1)), isoLocal(new Date(y, m, 0))] };
     }
@@ -966,19 +1176,19 @@ const RK = (() => {
     const af = new Date(ai); af.setDate(ai.getDate() + 6);
     return { per: [isoLocal(ini), isoLocal(fim)], ant: [isoLocal(ai), isoLocal(af)] };
   }
-  function lojas(regs, mod, per, ant, c) {
+  function lojas(regs, per, ant, c) {
     const agr = b => {
       const mu = avg(b.map(nt)), m = new Map();
       b.forEach(r => { if (!m.has(r.loja)) m.set(r.loja, []); m.get(r.loja).push(nt(r)); });
       return { mu, n: b.length, m: new Map([...m].map(([loja, a]) => { const media = avg(a); return [loja, { loja, n: a.length, media, aj: bayes(media, a.length, mu, c.peso), pz: a.filter(x => x === 0).length }]; })) };
     };
-    const cur = agr(sel(regs, mod, per)), prv = ant ? agr(sel(regs, mod, ant)) : null;
-    const rows = [...cur.m.values()].map(x => { const p = prv && prv.m.get(x.loja); return { ...x, pctZ: x.pz / x.n * 100, conf: conf(x.n, mod, c), evo: p ? x.aj - p.aj : null }; });
+    const cur = agr(sel(regs, per)), prv = ant ? agr(sel(regs, ant)) : null;
+    const rows = [...cur.m.values()].map(x => { const p = prv && prv.m.get(x.loja); return { ...x, pctZ: x.pz / x.n * 100, conf: conf(x.n, diasPeriodo(per), c), evo: p ? x.aj - p.aj : null }; });
     posicoes(rows, (a, b) => R(b.aj) - R(a.aj) || R(a.pctZ) - R(b.pctZ) || b.n - a.n);
     return { mu: cur.mu, n: cur.n, provisorio: cur.n < c.minRede, rows };
   }
-  function atend(regs, mod, per, ant, c) {
-    const cur = sel(regs, mod, per), mu = avg(cur.map(nt));
+  function atend(regs, per, ant, c) {
+    const cur = sel(regs, per), mu = avg(cur.map(nt));
     const grp = b => {
       const m = new Map();
       b.forEach(r => {
@@ -988,7 +1198,7 @@ const RK = (() => {
       });
       return m;
     };
-    const A = grp(cur), P = ant ? grp(sel(regs, mod, ant)) : new Map();
+    const A = grp(cur), P = ant ? grp(sel(regs, ant)) : new Map();
     const rows = [...A].map(([k, g]) => {
       const n = g.notas.length, media = avg(g.notas), p = P.get(k), pn = p ? p.notas.length : 0;
       return { k, nome: g.nome, loja: g.loja, n, media, aj: bayes(media, n, mu, c.pesoAt), el: g.notas.filter(x => x === 0).length,
@@ -1003,16 +1213,16 @@ const RK = (() => {
       evolucao: topo(rows.filter(r => r.evo !== null && r.evo > 0), (a, b) => R(b.evo) - R(a.evo))
     };
   }
-  function incid(regs, mod, per) {
-    const b = sel(regs, mod, per);
+  function incid(regs, per) {
+    const b = sel(regs, per);
     return ITENS.map(([k, t, c, s]) => { const n = b.filter(r => r[k] === 'N').length; return { t, s, c: !!c, n, p: b.length ? n / b.length * 100 : 0 }; });
   }
-  function resumo(regs, mod, ref, c) {
-    const p = periodo(mod, ref), L = lojas(regs, mod, p.per, p.ant, c), A = atend(regs, mod, p.per, p.ant, c);
+  function resumo(regs, tipo, ref, c, livre) {
+    const p = periodo(tipo, ref, livre), L = lojas(regs, p.per, p.ant, c), A = atend(regs, p.per, p.ant, c);
     const zer = L.rows.reduce((s, r) => s + r.pz, 0);
-    return { mod, ref, per: p.per, ant: p.ant, cfg: c, lojas: L, atend: A, incid: incid(regs, mod, p.per), total: L.n, zeradas: zer, pctZ: L.n ? zer / L.n * 100 : 0, geradoEm: new Date().toISOString() };
+    return { tipo, ref, per: p.per, ant: p.ant, dias: diasPeriodo(p.per), cfg: c, lojas: L, atend: A, incid: incid(regs, p.per), total: L.n, zeradas: zer, pctZ: L.n ? zer / L.n * 100 : 0, geradoEm: new Date().toISOString() };
   }
-  return { CFG0, bayes, conf, periodo, lojas, atend, incid, resumo, nt, elim, sel, modal, completa };
+  return { CFG0, bayes, conf, periodo, diasPeriodo, lojas, atend, incid, resumo, nt, elim, sel, modal, completa };
 })();
 /*FIM-ENGINE*/
 
@@ -1026,7 +1236,9 @@ const Rank = (() => {
   const cfg = () => ({ ...RK.CFG0, ...LS.get('rk_cfg', {}) });
   const f1 = v => (+v).toFixed(1).replace('.', ','), f2 = v => (+v).toFixed(2).replace('.', ',');
   const dm = v => dataBRtxt(v);
-  const perTxt = r => r.mod === 'MENSAL' ? r.per[0].slice(5, 7) + '/' + r.per[0].slice(0, 4) : dm(r.per[0]) + ' a ' + dm(r.per[1]);
+  const perTxt = r => (r.tipo === 'MES' || r.mod === 'MENSAL') ? r.per[0].slice(5, 7) + '/' + r.per[0].slice(0, 4) : dm(r.per[0]) + ' a ' + dm(r.per[1]);
+  const tipoTxt = r => r.tipo ? { SEMANA: 'Semana', MES: 'Mês', LIVRE: 'Período livre' }[r.tipo] : r.mod;   // fechamentos antigos guardam mod SEMANAL/MENSAL
+  const legado = r => !r.tipo && !!r.mod;
   const evoTxt = v => v == null ? '—' : v > 0.005 ? `<b style="color:#00753a">▲ ${f1(v)}</b>` : v < -0.005 ? `<b style="color:var(--er)">▼ ${f1(Math.abs(v))}</b>` : '= 0,0';
   const MET = [
     ['Como a nota é calculada', 'A monitoria tem 8 critérios de 12,5 pontos cada (total 100). Resposta SIM mantém os pontos; NÃO em critério comum desconta 12,5.'],
@@ -1034,37 +1246,40 @@ const Rank = (() => {
     ['Por que lojas com poucas avaliações recebem ajuste estatístico', 'Uma loja com 4 monitorias e média 100% não é, estatisticamente, melhor que uma com 100 monitorias e média 95%. Por isso a classificação usa a média bayesiana: Nota ajustada = (média real × nº de monitorias + média da rede × peso de referência) ÷ (nº de monitorias + peso de referência). Com poucas monitorias a nota se aproxima da média da rede; com muitas, aproxima-se da média real da própria loja.'],
     ['Por que o volume não gera pontos extras', 'A quantidade de monitorias só aumenta a confiança no resultado. Não soma pontos. Aparece apenas como último critério de desempate (1º nota ajustada, 2º menor % de monitorias zeradas, 3º maior quantidade).'],
     ['Como funciona a classificação individual', 'Excelência: todas as monitorias do período com nota 100, nenhuma zerada e quantidade mínima configurada. Destaque Individual: melhor nota ajustada entre os que têm o mínimo de monitorias. Maior Evolução: maior melhora da média real sobre o período anterior equivalente, exigindo amostra mínima nos dois períodos. Empates reconhecem todos.'],
-    ['Como é calculado o ranking mensal', 'Usa somente monitorias da modalidade MENSAL no mês completo. O semanal usa somente as SEMANAIS da semana (segunda a domingo). Os rankings nunca se misturam nem completam um ao outro. Monitorias da modalidade CONTRATUAL não entram em nenhum dos dois.'],
-    ['O que significa confiabilidade da amostra', 'Amostra insuficiente, em consolidação ou representativa, conforme a quantidade de monitorias da loja no período (limites configuráveis). Resultado com a rede abaixo do mínimo é marcado como PROVISÓRIO.']
+    ['Como é calculado o ranking por período', 'O recorte é o período escolhido: semana (segunda a domingo da data de referência), mês completo ou período livre (data inicial e final). Entram as monitorias normais e as contratuais do período; registros antigos Semanal/Mensal contam como Normal. A evolução compara com o período anterior equivalente (semana anterior, mês anterior ou bloco anterior com o mesmo número de dias).'],
+    ['O que significa confiabilidade da amostra', 'Amostra insuficiente, em consolidação ou representativa, conforme a quantidade de monitorias da loja no período (limites configuráveis: períodos de até 10 dias usam os limites curtos; períodos maiores, os limites longos). Resultado com a rede abaixo do mínimo é marcado como PROVISÓRIO.']
   ];
 
   function tela() {
     if (!souQualidade()) return '';
     const d = new Date(); d.setDate(d.getDate() - 7);
-    return `<section><h2>Ranking de qualidade</h2><p class="vz">Rankings semanal e mensal independentes, com média bayesiana ajustada. O volume de monitorias não gera pontos extras.</p>
-    <div class="g"><label>Modalidade<select id="rk-mod"><option value="SEMANAL">Semanal</option><option value="MENSAL">Mensal</option></select></label>
-    <label>Data de referência (a semana ou o mês que a contém)<input type="date" id="rk-ref" value="${isoLocal(d)}" max="${hoje()}"></label></div>
+    const d30 = new Date(); d30.setDate(d30.getDate() - 29);
+    return `<section><h2>Ranking de qualidade</h2><p class="vz">Ranking por período (semana, mês ou período livre), incluindo monitorias normais e contratuais, com média bayesiana ajustada. O volume de monitorias não gera pontos extras.</p>
+    <div class="g"><label>Tipo de período<select id="rk-tipo"><option value="SEMANA">Semana</option><option value="MES">Mês</option><option value="LIVRE">Período livre</option></select></label>
+    <label id="rk-ref-wrap">Data de referência (a semana ou o mês que a contém)<input type="date" id="rk-ref" value="${isoLocal(d)}" max="${hoje()}"></label></div>
+    <div class="g" id="rk-livre-wrap" hidden><label>Data inicial<input type="date" id="rk-de" value="${isoLocal(d30)}" max="${hoje()}"></label>
+    <label>Data final<input type="date" id="rk-ate" value="${hoje()}" max="${hoje()}"></label></div>
     <div class="com-acoes"><button class="btn" data-rk="calc">Calcular ranking</button><button class="btn sec" data-rk="metodo">Metodologia</button><button class="btn sec" data-rk="cfg">Parâmetros</button><button class="btn sec" data-rk="backup">Backup dos fechamentos</button></div>
     <div id="rk-cfg"></div><p id="rk-st" role="status" class="vz"></p><div id="rk-out">${res ? saida(res) : ''}</div>${lista()}</section>`;
   }
   function lista() {
     if (!fech.length) return '';
-    return `<h3>Períodos fechados</h3><div class="tw"><table class="stk"><tr><th>Período</th><th>Modalidade</th><th>Revisão</th><th>Fechado em</th><th></th></tr>${fech.map((f, i) => [f, i]).reverse().map(([f, i]) =>
-      `<tr><td data-l="Período">${esc(perTxt(f))}</td><td data-l="Modalidade">${f.mod}</td><td data-l="Revisão">${f.rev}</td><td data-l="Fechado em">${esc(new Date(f.em).toLocaleString('pt-BR'))} · ${esc(f.por)}</td><td><button class="btn sec" data-rk="ver:${i}">Abrir</button></td></tr>`).join('')}</table></div>`;
+    return `<h3>Períodos fechados</h3><div class="tw"><table class="stk"><tr><th>Período</th><th>Tipo</th><th>Revisão</th><th>Fechado em</th><th></th></tr>${fech.map((f, i) => [f, i]).reverse().map(([f, i]) =>
+      `<tr><td data-l="Período">${esc(perTxt(f))}</td><td data-l="Tipo">${esc(tipoTxt(f))}</td><td data-l="Revisão">${f.rev}</td><td data-l="Fechado em">${esc(new Date(f.em).toLocaleString('pt-BR'))} · ${esc(f.por)}</td><td><button class="btn sec" data-rk="ver:${i}">Abrir</button></td></tr>`).join('')}</table></div>`;
   }
   function saida(r) {
-    const L = r.lojas, A = r.atend, mens = r.mod === 'MENSAL';
+    const L = r.lojas, A = r.atend, mens = r.tipo === 'MES' || r.mod === 'MENSAL', livre = r.tipo === 'LIVRE';
     const prov = L.provisorio ? `<p class="av">RESULTADO PROVISÓRIO: a rede tem ${L.n} monitoria(s) válida(s), abaixo do mínimo de ${r.cfg.minRede} para uma média geral confiável.</p>` : '';
     const topo = r.fechado ? `<p class="av" style="background:#e4f4ea;border-color:#9fd1b1">Período fechado · revisão ${r.rev} · ${esc(new Date(r.em).toLocaleString('pt-BR'))} · ${esc(r.por)}. Resultado preservado: não muda com alterações de regras.</p>` : '<p class="av">Prévia ainda não publicada. Use “Fechar período” para preservar este resultado.</p>';
-    if (!L.n) return topo + `<p class="vz">Nenhuma monitoria válida da modalidade ${r.mod} em ${esc(perTxt(r))}.</p>`;
+    if (!L.n) return topo + `<p class="vz">Nenhuma monitoria válida em ${esc(perTxt(r))}.</p>`;
     const sem = (r.lojasCad || []).filter(l => !L.rows.some(x => x.loja === l));
     const nomes = l => l.length ? l.map(x => esc(x.nome) + ' · ' + esc(x.loja)).join('<br>') : '<span class="vz">Nenhum atendente elegível.</span>';
-    return `${topo}${prov}<h3>${mens ? 'Mês' : 'Semana'}: ${esc(perTxt(r))} · modalidade ${r.mod}</h3>
+    return `${topo}${prov}<h3>${mens ? 'Mês' : livre ? 'Período' : 'Semana'}: ${esc(perTxt(r))} · ${legado(r) ? 'modalidade ' + esc(r.mod) + ' (fechamento antigo)' : 'monitorias normais e contratuais'}</h3>
     <div class="k"><div><b>${f1(L.mu)}</b>Qualidade média da rede</div><div><b>${r.total}</b>Monitorias válidas</div><div><b>${r.zeradas}</b>Zeradas</div><div><b>${f1(r.pctZ)}%</b>Erros eliminatórios</div></div>
     <h3>Ranking das lojas</h3><div class="tw"><table class="stk"><tr><th>Pos.</th><th>Loja</th><th>Nota ajustada</th><th>Média real</th><th>Monit.</th><th>Zeradas</th><th>% zeradas</th><th>Evolução</th><th>Confiabilidade</th></tr>
     ${L.rows.map(x => `<tr><td data-l="Pos.">${x.pos}º${x.empate ? ' (empate)' : ''}</td><td data-l="Loja"><b>${esc(x.loja)}</b></td><td data-l="Nota ajustada"><b>${f2(x.aj)}</b></td><td data-l="Média real">${f2(x.media)}</td><td data-l="Monit.">${x.n}</td><td data-l="Zeradas">${x.pz}</td><td data-l="% zeradas">${f1(x.pctZ)}%</td><td data-l="Evolução">${evoTxt(x.evo)}</td><td data-l="Confiabilidade">${x.conf}</td></tr>`).join('')}</table></div>
-    <p class="leg">Evolução: variação da nota ajustada sobre ${esc(perTxt({ mod: r.mod, per: r.ant }))}. ${sem.length ? 'Sem monitorias no período: ' + esc(sem.join(', ')) + '.' : ''}</p>
-    <h3>Reconhecimento individual (${mens ? 'mês' : 'semana'})</h3>
+    <p class="leg">Evolução: variação da nota ajustada sobre ${esc(perTxt({ tipo: r.tipo, mod: r.mod, per: r.ant }))}. ${sem.length ? 'Sem monitorias no período: ' + esc(sem.join(', ')) + '.' : ''}</p>
+    <h3>Reconhecimento individual (${mens ? 'mês' : livre ? 'período' : 'semana'})</h3>
     <div class="g"><div><b>Atendente Excelência</b><p>${nomes(A.excelencia)}</p></div><div><b>Destaque Individual</b><p>${nomes(A.destaque)}</p></div><div><b>Maior Evolução</b><p>${A.evolucao.length ? A.evolucao.map(x => esc(x.nome) + ' · ' + esc(x.loja) + ' (+' + f1(x.evo) + ')').join('<br>') : '<span class="vz">Sem histórico suficiente.</span>'}</p></div></div>
     <h3>Critérios com maior incidência de erro</h3>${barras([...r.incid].sort((a, b) => b.p - a.p).map(i => [i.t + (i.c ? ' (zera)' : ''), i.p, ` <small>(${i.n})</small>`]), v => Math.round(v) + '%')}
     <h3>Atendentes (nota ajustada)</h3><div class="tw"><table class="stk"><tr><th>Pos.</th><th>Atendente</th><th>Loja</th><th>Nota ajustada</th><th>Média real</th><th>Monit.</th><th>Zeradas</th></tr>
@@ -1074,21 +1289,25 @@ const Rank = (() => {
   }
   async function calcular() {
     if (S.user.perfil !== 'qualidade') return msg('Disponível somente para o perfil Qualidade.', true);
-    const mod = $('#rk-mod').value, ref = $('#rk-ref').value, st = $('#rk-st');
-    if (!ref) return msg('Informe a data de referência.', true);
+    const tipo = $('#rk-tipo').value, ref = $('#rk-ref').value, st = $('#rk-st');
+    const livre = { de: $('#rk-de').value, ate: $('#rk-ate').value };
+    if (tipo === 'LIVRE') {
+      if (!livre.de || !livre.ate) return msg('Informe a data inicial e a data final do período.', true);
+      if (livre.de > livre.ate) return msg('A data inicial não pode ser maior que a data final.', true);
+    } else if (!ref) return msg('Informe a data de referência.', true);
     st.textContent = 'Calculando…'; pic = null;
     try {
-      const p = RK.periodo(mod, ref);
+      const p = RK.periodo(tipo, ref, livre);
       const r = await api('dados', { de: p.ant[0], ate: p.per[1] });
       const regs = r.cols && r.rows ? r.rows.map(l => Object.fromEntries(r.cols.map((c, i) => [c, l[i]]))) : r.monitorias || [];
-      res = RK.resumo(regs, mod, ref, cfg());
+      res = RK.resumo(regs, tipo, ref, cfg(), livre);
       res.lojasCad = [...new Set(S.db.atendentes.map(a => a.loja))].filter(Boolean).sort();
       $('#rk-out').innerHTML = saida(res); st.textContent = '';
     } catch (e) { st.textContent = e.message || 'Não foi possível calcular.'; }
   }
   function fechar() {
     if (!res || res.fechado) return msg('Calcule um período antes de fechar.', true);
-    const ant = fech.filter(f => f.mod === res.mod && f.per[0] === res.per[0] && f.per[1] === res.per[1]);
+    const ant = fech.filter(f => (f.tipo || f.mod) === (res.tipo || res.mod) && f.per[0] === res.per[0] && f.per[1] === res.per[1]);
     const rev = ant.length ? Math.max(...ant.map(f => f.rev)) + 1 : 1;
     if (ant.length && !confirm(`Este período já foi fechado (revisão ${rev - 1}). Publicar a revisão ${rev}? A versão anterior será preservada.`)) return;
     const snap = { ...res, fechado: true, rev, em: new Date().toISOString(), por: S.user.usuario };
@@ -1104,7 +1323,7 @@ const Rank = (() => {
     if (box.innerHTML) { box.innerHTML = ''; return; }
     const n = (id, t, v) => `<label>${t}<input type="number" min="1" step="1" id="${id}" value="${v}"></label>`;
     box.innerHTML = `<div class="g">${n('c-peso', 'Peso de referência (lojas)', c.peso)}${n('c-pesoAt', 'Peso de referência (atendentes)', c.pesoAt)}${n('c-minExc', 'Mín. monitorias — Excelência', c.minExc)}${n('c-minDest', 'Mín. monitorias — Destaque', c.minDest)}${n('c-minEvo', 'Mín. monitorias por período — Evolução', c.minEvo)}${n('c-minRede', 'Mín. monitorias da rede (senão provisório)', c.minRede)}
-    ${n('c-s1', 'Semanal: insuficiente abaixo de', c.conf.SEMANAL[0])}${n('c-s2', 'Semanal: representativa a partir de', c.conf.SEMANAL[1])}${n('c-m1', 'Mensal: insuficiente abaixo de', c.conf.MENSAL[0])}${n('c-m2', 'Mensal: representativa a partir de', c.conf.MENSAL[1])}</div>
+    ${n('c-s1', 'Período curto (até 10 dias): insuficiente abaixo de', c.conf.SEMANAL[0])}${n('c-s2', 'Período curto: representativa a partir de', c.conf.SEMANAL[1])}${n('c-m1', 'Período longo (mais de 10 dias): insuficiente abaixo de', c.conf.MENSAL[0])}${n('c-m2', 'Período longo: representativa a partir de', c.conf.MENSAL[1])}</div>
     <p class="leg">Alterar parâmetros vale para novos cálculos e não modifica períodos já fechados. Os parâmetros ficam neste aparelho; critérios eliminatórios não são editáveis aqui.</p><button class="btn" data-rk="cfgsalvar">Salvar parâmetros</button>`;
   }
   function cfgSalvar() {
@@ -1154,7 +1373,7 @@ const Rank = (() => {
   async function desenhar(r, nomes) {
     const W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const x = cv.getContext('2d'); if (!x) throw new Error('Este navegador não consegue gerar imagens.');
-    const mens = r.mod === 'MENSAL', L = r.lojas, A = r.atend;
+    const mens = r.tipo === 'MES' || r.mod === 'MENSAL', livre = r.tipo === 'LIVRE', L = r.lojas, A = r.atend;
     x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, H);
     x.fillStyle = '#00A443'; x.fillRect(0, 0, W, 14);
     const T = (t, px, py, s, w = 400, c = '#12261d', al = 'left', mw = 960) => { let z = s; x.font = `${w} ${z}px Arial, sans-serif`; while (x.measureText(t).width > mw && z > 14) { z -= 2; x.font = `${w} ${z}px Arial, sans-serif`; } x.fillStyle = c; x.textAlign = al; x.fillText(t, px, py); };
@@ -1165,8 +1384,8 @@ const Rank = (() => {
     };
     const box = (a, b, c, d, fill, line, lw) => { x.beginPath(); x.roundRect ? x.roundRect(a, b, c, d, 26) : x.rect(a, b, c, d); x.fillStyle = fill; x.fill(); if (line) { x.strokeStyle = line; x.lineWidth = lw || 3; x.stroke(); } };
     T('CAMPEÕES DA QUALIDADE', 540, 100, 64, 700, '#003F2A', 'center');
-    T(mens ? '— RESULTADO DO MÊS —' : '— RESULTADO SEMANAL —', 540, 160, 38, 700, '#00A443', 'center');
-    T((mens ? 'Referência: ' : 'Período: ') + perTxt(r), 540, 206, 30, 400, '#5a6e64', 'center');
+    T(mens ? '— RESULTADO DO MÊS —' : livre ? '— RESULTADO DO PERÍODO —' : '— RESULTADO SEMANAL —', 540, 160, 38, 700, '#00A443', 'center');
+    T('Período: ' + dm(r.per[0]) + ' a ' + dm(r.per[1]), 540, 206, 30, 400, '#5a6e64', 'center');
     let y = 235;
     try {   // imagem em destaque logo abaixo do título, na proporção original (sem distorção)
       const im = new Image(); im.src = imagensCom().plantao; await im.decode();
@@ -1188,9 +1407,10 @@ const Rank = (() => {
       y += alt + 16;
     });
     y += 12;
-    const blocos = [[mens ? 'Atendente Excelência do mês' : 'Atendente Excelência', A.excelencia, l => `${l.nome} · ${l.loja}`],
-      [mens ? 'Destaque Individual do mês' : 'Destaque Individual', A.destaque, l => `${l.nome} · ${f1(l.aj)}`],
-      [mens ? 'Maior Evolução do mês' : 'Maior Evolução', A.evolucao, l => `${l.nome} · +${f1(l.evo)} pts`]];
+    const suf = mens ? ' do mês' : livre ? ' do período' : '';
+    const blocos = [['Atendente Excelência' + suf, A.excelencia, l => `${l.nome} · ${l.loja}`],
+      ['Destaque Individual' + suf, A.destaque, l => `${l.nome} · ${f1(l.aj)}`],
+      ['Maior Evolução' + suf, A.evolucao, l => `${l.nome} · +${f1(l.evo)} pts`]];
     blocos.forEach(([t, lista, fm]) => {
       box(60, y, 960, 160, '#eef2ef', '#cfd9d3', 2);
       estrela(x, 108, y + 31, 19);
@@ -1200,9 +1420,10 @@ const Rank = (() => {
       else { lista.slice(0, 2).forEach((l, i) => T(fm(l), 90, y + 82 + i * 34, 30, 400, '#12261d', 'left', 900)); if (lista.length > 2) T('+ ' + (lista.length - 2) + ' atendente(s)', 90, y + 150, 24, 400, '#5a6e64'); }
       y += 172;
     });
-    if (L.provisorio) T('RESULTADO PROVISÓRIO — amostra da rede abaixo do mínimo', 540, 1830, 28, 700, '#b3261e', 'center');
-    T('Nota ajustada: média bayesiana. Volume de monitorias não gera pontos extras.', 540, 1866, 24, 400, '#5a6e64', 'center');
-    T('Juntos somos mais fortes!', 540, 1902, 30, 700, '#003F2A', 'center');
+    if (L.provisorio) T('RESULTADO PROVISÓRIO — amostra da rede abaixo do mínimo', 540, 1818, 28, 700, '#b3261e', 'center');
+    if (!legado(r)) T('Inclui monitorias normais e contratuais do período.', 540, 1852, 24, 400, '#5a6e64', 'center');
+    T('Nota ajustada: média bayesiana. Volume de monitorias não gera pontos extras.', 540, legado(r) ? 1866 : 1880, 24, 400, '#5a6e64', 'center');
+    T('Juntos somos mais fortes!', 540, 1908, 28, 700, '#003F2A', 'center');
     return cv;
   }
   async function gerarCard() {
@@ -1213,7 +1434,7 @@ const Rank = (() => {
       const cv = await desenhar(res, nomes);
       const blob = await new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no(new Error('Não foi possível gerar a imagem.')), 'image/png'));
       if (pic?.url) URL.revokeObjectURL(pic.url);
-      pic = { blob, cv, url: URL.createObjectURL(blob), nome: `card_${res.mod.toLowerCase()}_${res.per[0]}` };
+      pic = { blob, cv, url: URL.createObjectURL(blob), nome: res.tipo === 'LIVRE' ? `card_periodo_${res.per[0]}_a_${res.per[1]}` : `card_${(res.tipo ? { SEMANA: 'semana', MES: 'mes' }[res.tipo] : res.mod.toLowerCase())}_${res.per[0]}` };
       $('#rk-card').innerHTML = `<img class="com-card" src="${pic.url}" alt="Prévia do card"><div class="com-acoes"><button class="btn" data-rk="png">Baixar PNG</button><button class="btn sec" data-rk="pdf">Baixar PDF</button><button class="btn sec" data-rk="zap">Compartilhar no WhatsApp</button></div>`;
       st.textContent = 'Confira a prévia antes de exportar.' + (nomes ? '' : ' Nomes omitidos.');
     } catch (e) { st.textContent = e.message; }
