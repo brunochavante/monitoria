@@ -1137,7 +1137,7 @@ const Comunicacao = (() => {
 
 /* ===== Ranking de qualidade: motor de cálculo (funções puras) ===== */
 const RK = (() => {
-  const CFG0 = { peso: 20, pesoAt: 5, minExc: 3, minDest: 3, minEvo: 2, minRede: 10, conf: { SEMANAL: [5, 15], MENSAL: [15, 40] } };
+  const CFG0 = { peso: 10, pesoAt: 3, minExc: 3, minDest: 3, minEvo: 3, minRede: 10, conf: { SEMANAL: [3, 12], MENSAL: [10, 30] } };   // padrão aprovado por Bruno em 29/12/2026; editável em Parâmetros
   const R = v => Math.round(v * 1e6) / 1e6;
   const avg = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0;
   const dia = r => String(r.data || '').slice(0, 10);
@@ -1236,7 +1236,8 @@ const RK = (() => {
 const Rank = (() => {
   const LS = {
     get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
-    set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }
+    set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } },
+    del: k => { try { localStorage.removeItem(k); } catch { /* sem armazenamento */ } }
   };
   let res = null, pic = null, fech = LS.get('rk_fech', []);
   const cfg = () => ({ ...RK.CFG0, ...LS.get('rk_cfg', {}) });
@@ -1330,7 +1331,7 @@ const Rank = (() => {
     const n = (id, t, v) => `<label>${t}<input type="number" min="1" step="1" id="${id}" value="${v}"></label>`;
     box.innerHTML = `<div class="g">${n('c-peso', 'Peso de referência (lojas)', c.peso)}${n('c-pesoAt', 'Peso de referência (atendentes)', c.pesoAt)}${n('c-minExc', 'Mín. monitorias — Excelência', c.minExc)}${n('c-minDest', 'Mín. monitorias — Destaque', c.minDest)}${n('c-minEvo', 'Mín. monitorias por período — Evolução', c.minEvo)}${n('c-minRede', 'Mín. monitorias da rede (senão provisório)', c.minRede)}
     ${n('c-s1', 'Período curto (até 10 dias): insuficiente abaixo de', c.conf.SEMANAL[0])}${n('c-s2', 'Período curto: representativa a partir de', c.conf.SEMANAL[1])}${n('c-m1', 'Período longo (mais de 10 dias): insuficiente abaixo de', c.conf.MENSAL[0])}${n('c-m2', 'Período longo: representativa a partir de', c.conf.MENSAL[1])}</div>
-    <p class="leg">Alterar parâmetros vale para novos cálculos e não modifica períodos já fechados. Os parâmetros ficam neste aparelho; critérios eliminatórios não são editáveis aqui.</p><button class="btn" data-rk="cfgsalvar">Salvar parâmetros</button>`;
+    <p class="leg">Alterar parâmetros vale para novos cálculos e não modifica períodos já fechados. Os parâmetros ficam neste aparelho; critérios eliminatórios não são editáveis aqui.</p><div class="com-acoes"><button class="btn" data-rk="cfgsalvar">Salvar parâmetros</button><button class="btn sec" data-rk="cfgpadrao">Restaurar padrão</button></div>`;
   }
   function cfgSalvar() {
     const v = id => Math.max(1, Math.floor(+$('#' + id).value) || 1);
@@ -1338,6 +1339,11 @@ const Rank = (() => {
     LS.set('rk_cfg', { peso: v('c-peso'), pesoAt: v('c-pesoAt'), minExc: v('c-minExc'), minDest: v('c-minDest'), minEvo: v('c-minEvo'), minRede: v('c-minRede'),
       conf: { SEMANAL: [v('c-s1'), v('c-s2')], MENSAL: [v('c-m1'), v('c-m2')] } });
     $('#rk-cfg').innerHTML = ''; msg('Parâmetros salvos.');
+  }
+  function cfgPadrao() {
+    if (!confirm('Restaurar os parâmetros padrão? Períodos já fechados não serão alterados.')) return;
+    LS.del('rk_cfg');
+    $('#rk-cfg').innerHTML = ''; cfgTela(); msg('Parâmetros padrão restaurados.');
   }
   const baixarBlob = (blob, nome) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); };
   function backup() { baixarBlob(new Blob([JSON.stringify({ geradoEm: new Date().toISOString(), parametros: cfg(), fechamentos: fech }, null, 1)], { type: 'application/json' }), 'backup_ranking_qualidade.json'); }
@@ -1458,7 +1464,7 @@ const Rank = (() => {
     const b = e.target.closest('[data-rk]'); if (!b || !souQualidade()) return;
     const a = b.dataset.rk;
     if (a === 'calc') calcular(); else if (a === 'fechar') fechar(); else if (a === 'metodo') metodo(); else if (a === 'metodopdf') metodoPdf();
-    else if (a === 'cfg') cfgTela(); else if (a === 'cfgsalvar') cfgSalvar(); else if (a === 'backup') backup();
+    else if (a === 'cfg') cfgTela(); else if (a === 'cfgsalvar') cfgSalvar(); else if (a === 'cfgpadrao') cfgPadrao(); else if (a === 'backup') backup();
     else if (a === 'card') gerarCard(); else if (a === 'png') baixarBlob(pic.blob, pic.nome + '.png'); else if (a === 'pdf') cardPdf(); else if (a === 'zap') zap();
     else if (a.startsWith('ver:')) { res = fech[+a.slice(4)]; pic = null; render(); }
   });
