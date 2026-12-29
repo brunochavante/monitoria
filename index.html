@@ -885,6 +885,10 @@ async function carregarContratual() {
   }
 }
 
+const liderDaLoja = loja => (S.db.usuarios || []).find(u => normTxt(u.perfil) === 'lider' && normTxt(u.loja) === normTxt(loja));
+// Só afirma "sem líder" quando a lista de usuários veio carregada; sem ela, não dá para saber.
+const semLiderConhecido = loja => (S.db.usuarios || []).length > 0 && !liderDaLoja(loja);
+
 function viewContratual() {
   if (!souQualidade()) return '';
   if (!CT.regs && !CT.erro) carregarContratual();
@@ -898,7 +902,6 @@ function viewContratual() {
   if (!r.lojas.length) return cab + `<section><p class="vz">Nenhum atendente elegível cadastrado para a meta contratual${r.semElegiveis.length ? ' (sem atendentes elegíveis: ' + esc(r.semElegiveis.join(', ')) + ')' : ''}.</p></section>`;
   const kpis = `<div class="k">
     <div><b>${num(r.rede.pct)}%</b>Concluído na rede</div>
-    <div><b>${num(r.rede.pctFalta)}%</b>Falta concluir</div>
     <div><b>${r.rede.feitas}/${r.rede.meta}</b>Feitas / meta</div>
     <div><b>${r.rede.completos}</b>Atendentes completos (3/3)</div>
     <div><b>${r.rede.faltantes}</b>Atendentes faltantes</div></div>`;
@@ -907,19 +910,22 @@ function viewContratual() {
     r.semElegiveis.length ? `<p class="av">Lojas sem atendentes elegíveis (fora do gráfico): ${esc(r.semElegiveis.join(', '))}.</p>` : ''
   ].join('');
   const grafico = r.lojas.map(l => `<div class="row ct-row"><span title="${esc(l.loja)}">${esc(l.loja)}</span>
-    <div class="bar" role="img" aria-label="${esc(l.loja)}: ${num(l.pct)}% concluído, ${num(l.pctFalta)}% falta, ${l.feitas} de ${l.meta}"><div style="width:${Math.max(0, Math.min(100, l.pct))}%"></div></div>
-    <em>${num(l.pct)}% concluído · ${num(l.pctFalta)}% falta · ${l.feitas}/${l.meta}</em></div>`).join('');
+    <div class="bar" role="img" aria-label="${esc(l.loja)}: ${num(l.pct)}% concluído, ${l.feitas} de ${l.meta}"><div style="width:${Math.max(0, Math.min(100, l.pct))}%"></div></div>
+    <em>${num(l.pct)}% concluído · ${l.feitas}/${l.meta}</em></div>`).join('');
   const detalhe = r.lojas.map(l => `<details class="ct-loja"><summary>${esc(l.loja)} — ${num(l.pct)}% concluído (${l.feitas}/${l.meta}) · ${l.faltantes.length} faltante(s)</summary>
     ${l.faltantes.length ? `<div class="tw"><table><tr><th>Atendente</th><th>Feitas</th><th>Faltam</th></tr>
       ${l.faltantes.map(a => `<tr><td>${esc(a.nome)}</td><td>${a.contadas}/3</td><td>${a.faltam}</td></tr>`).join('')}</table></div>
-      <div class="com-acoes ct-acoes"><button type="button" class="btn" data-ct-cobrar="${esc(l.loja)}">Cobrar líder</button></div>
-      <p class="leg">Copia a mensagem pronta para colar no WhatsApp (não há telefone do líder no cadastro).</p>`
+      ${semLiderConhecido(l.loja)
+        ? `<p class="leg">Sem líder cadastrado nesta loja — as monitorias contratuais são realizadas pela Qualidade.</p>
+      <div class="com-acoes ct-acoes"><button type="button" class="btn sec" data-ct-cobrar="${esc(l.loja)}">Copiar pendências</button></div>`
+        : `<div class="com-acoes ct-acoes"><button type="button" class="btn" data-ct-cobrar="${esc(l.loja)}">Cobrar líder</button></div>
+      <p class="leg">Copia a mensagem pronta para colar no WhatsApp (não há telefone do líder no cadastro).</p>`}`
       : '<p class="vz">Meta completa nesta loja.</p>'}
     ${l.completos.length ? `<p class="leg">Já completaram (3/3): ${esc(l.completos.map(a => a.nome).join(', '))}.</p>` : ''}
     </details>`).join('');
   return cab + kpis + avisos +
-    `<section><h3>Concluído × falta por loja — ${esc(mesTxt(CT.mes))}</h3>${grafico}
-     <p class="leg">Ordenado da loja mais atrasada para a mais adiantada. A parte verde da barra é o % concluído; o restante é o % que falta.</p></section>
+    `<section><h3>Concluído por loja — ${esc(mesTxt(CT.mes))}</h3>${grafico}
+     <p class="leg">Ordenado da loja mais atrasada para a mais adiantada. A parte verde da barra é o % concluído; o restante da barra é o que falta.</p></section>
      <section><h3>Quem ainda falta concluir</h3>${detalhe}</section>`;
 }
 
@@ -937,13 +943,17 @@ async function copiarTexto(txt) {
 async function cobrarLider(loja, botao) {
   const l = CT.resumo && CT.resumo.lojas.find(x => x.loja === loja);
   if (!l || !l.faltantes.length) return msg('Nenhum faltante nesta loja.', true);
-  const lider = (S.db.usuarios || []).find(u => normTxt(u.perfil) === 'lider' && normTxt(u.loja) === normTxt(loja));
-  const txt = mensagemCobranca({ lider: lider ? lider.nome : '', loja: l.loja, mes: CT.mes, pct: l.pct, faltantes: l.faltantes });
+  const lider = liderDaLoja(loja);
+  const txt = semLiderConhecido(loja)
+    ? ['Pendências de monitoria contratual — ' + l.loja + ' (' + mesTxt(CT.mes) + ')',
+       'Loja sem líder: realização pela Qualidade. Concluído: ' + num(l.pct) + '% (' + l.feitas + '/' + l.meta + ').',
+       'Ainda faltam concluir:', ...l.faltantes.map(a => '- ' + a.nome + ': faltam ' + a.faltam + ' (' + a.contadas + '/3)')].join('\n')
+    : mensagemCobranca({ lider: lider ? lider.nome : '', loja: l.loja, mes: CT.mes, pct: l.pct, faltantes: l.faltantes });
   if (await copiarTexto(txt)) {
     const t0 = botao.textContent;
     botao.textContent = 'Mensagem copiada ✓';
     setTimeout(() => { if (botao.isConnected) botao.textContent = t0; }, 3000);
-    msg('Mensagem de cobrança copiada. Cole no WhatsApp do líder.');
+    msg(semLiderConhecido(loja) ? 'Pendências copiadas.' : 'Mensagem de cobrança copiada. Cole no WhatsApp do líder.');
   } else {
     prompt('Não foi possível copiar automaticamente. Copie a mensagem abaixo:', txt);
   }
