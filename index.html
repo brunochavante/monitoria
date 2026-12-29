@@ -180,7 +180,7 @@ const META_CONTRATUAL = 3;
 const normTxt = t => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
 const ehContratual = x => String(x?.modalidade || '').trim().toUpperCase() === 'CONTRATUAL';
 const tipoMon = x => ehContratual(x) ? 'Contratual' : 'Normal';
-const elegivelContratual = a => normTxt(a?.cargo) !== 'posso ajudar';   // sem cargo conta como Agente, como no Consolidado
+const elegivelContratual = a => true;   // todos os cargos entram na contratual, inclusive Posso Ajudar (decisão de Bruno em 29/12/2026)
 const chaveAt = (loja, nome) => normTxt(loja) + '|' + normTxt(nome);
 
 // Panorama contratual do mês (mes = 'AAAA-MM'): meta = atendentes elegíveis × 3, teto de 3 por atendente.
@@ -200,7 +200,7 @@ function resumoContratual(atendentes, monitorias, mes) {
   (monitorias || []).forEach(x => {
     if (!ehContratual(x) || String(x.data || '').slice(0, 7) !== mes) return;
     const at = elegiveis.get(chaveAt(x.loja, x.atendente));
-    if (at) at.feitas++; else fora++;   // não cadastrado ou Posso Ajudar: fora do % e sinalizado, sem inventar vínculo
+    if (at) at.feitas++; else fora++;   // não cadastrado: fora do % e sinalizado, sem inventar vínculo
   });
   const lista = [], semElegiveis = [];
   lojas.forEach(l => {
@@ -450,10 +450,6 @@ async function salvarMonitoria() {
   if (qual && !S.db.atendentes.some(a => a.nome === r.atendente && a.loja === loja)) return msg('O atendente não pertence à loja selecionada.', true);
   // Normal grava o valor legado 'SEMANAL' (invisível ao usuário) para não quebrar a validação existente no Apps Script.
   const modalidade = r.modalidade === 'CONTRATUAL' ? 'CONTRATUAL' : 'SEMANAL';
-  if (modalidade === 'CONTRATUAL') {
-    const cad = S.db.atendentes.find(a => chaveAt(a.loja, a.nome) === chaveAt(loja, r.atendente));
-    if (cad && !elegivelContratual(cad)) return msg('Monitoria contratual não se aplica ao cargo Posso Ajudar. Selecione o tipo Normal.', true);
-  }
   const dup = S.db.monitorias.some(m => m.loja === loja && String(m.num_nota ?? '').trim().toLowerCase() === num.toLowerCase());
   if (dup && !confirm('Já existe monitoria registrada para este Nº da nota nesta loja. Registrar novamente?')) return;
   const reg = { ...r, loja, modalidade, perfil_monitor: qual ? 'Qualidade' : 'Líder', servico: r.servico, num_nota: num, obs: (r.obs || '').trim(), id: uuid(), nota: nota(r), lider: S.user.usuario };
@@ -893,7 +889,7 @@ function viewContratual() {
   if (!souQualidade()) return '';
   if (!CT.regs && !CT.erro) carregarContratual();
   const cab = `<section><h2>Contratual — meta mensal</h2>
-    <p class="vz">São ${META_CONTRATUAL} monitorias contratuais obrigatórias por atendente no mês (cargo Posso Ajudar não entra). Monitoria extra de um atendente não compensa a que falta de outro.</p>
+    <p class="vz">São ${META_CONTRATUAL} monitorias contratuais obrigatórias por atendente no mês, incluindo o cargo Posso Ajudar. Monitoria extra de um atendente não compensa a que falta de outro.</p>
     <div class="g ct-filtros"><label>Mês<input type="month" id="ct-mes" value="${esc(CT.mes)}" max="${mesAtual()}"></label></div>
     <div class="com-acoes ct-acoes"><button type="button" class="btn sec" data-ct="xlsx">Consolidado Excel (contratuais)</button><button type="button" class="btn sec" data-ct="csv">Exportar CSV</button><button type="button" class="btn sec" data-ct="imprimir">Imprimir ou salvar PDF</button></div></section>`;
   if (CT.erro) return cab + `<section><p class="av">Erro ao carregar: ${esc(CT.erro)}</p><button type="button" class="btn" data-ct="tentar">Tentar novamente</button></section>`;
@@ -906,7 +902,7 @@ function viewContratual() {
     <div><b>${r.rede.completos}</b>Atendentes completos (3/3)</div>
     <div><b>${r.rede.faltantes}</b>Atendentes faltantes</div></div>`;
   const avisos = [
-    r.fora ? `<p class="av">${r.fora} monitoria(s) contratual(is) do mês não entraram no cálculo por serem de atendente não cadastrado ou do cargo Posso Ajudar. Confira o cadastro se isso não era esperado.</p>` : '',
+    r.fora ? `<p class="av">${r.fora} monitoria(s) contratual(is) do mês não entraram no cálculo por serem de atendente não cadastrado. Confira o cadastro se isso não era esperado.</p>` : '',
     r.semElegiveis.length ? `<p class="av">Lojas sem atendentes elegíveis (fora do gráfico): ${esc(r.semElegiveis.join(', '))}.</p>` : ''
   ].join('');
   const grafico = r.lojas.map(l => `<div class="row ct-row"><span title="${esc(l.loja)}">${esc(l.loja)}</span>
