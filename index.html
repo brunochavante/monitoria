@@ -220,6 +220,12 @@ input[aria-invalid=true]{border-color:#e5534b!important}
 .esqueleto i{display:block;height:16px;border-radius:8px;background:rgba(127,180,155,.25);margin-bottom:12px}
 @media(prefers-reduced-motion:no-preference){.esqueleto i{animation:pulsar 1.2s ease-in-out infinite alternate}}
 @keyframes pulsar{from{opacity:.45}to{opacity:1}}
+
+/* Login no mesmo padrão do Qualidade no suporte: cartão de vidro centralizado */
+form.lg{max-width:380px;margin:8vh auto;padding:28px;border-radius:22px}
+form.lg h1{font-size:26px;margin:0 0 6px}
+form.lg label{display:block;margin-bottom:14px}
+form.lg .btn{width:100%;padding:14px;border-radius:999px}
 </style>
 </head>
 <body>
@@ -1561,12 +1567,6 @@ const Rank = (() => {
 
 /* Velocidade percebida: resposta imediata, esqueleto, validação na hora, entrada flexível */
 (function(){
-  document.addEventListener('submit',e=>{
-    const b=e.target.querySelector('button[type=submit],button:not([type])');
-    if(!b||b.getAttribute('aria-busy')==='true')return;
-    const texto=b.textContent; b.setAttribute('aria-busy','true'); b.disabled=true; b.textContent='Salvando…';
-    setTimeout(()=>{b.removeAttribute('aria-busy');b.disabled=false;b.textContent=texto;},8000);
-  },true);
   document.addEventListener('click',e=>{
     const b=e.target.closest('button'); if(!b)return;
     if(/exportar|gerar|baixar/i.test(b.textContent)&&b.getAttribute('aria-busy')!=='true'){
