@@ -180,7 +180,7 @@ th,td{border-bottom:1px solid rgba(143,245,200,.1)}
 @media print{body{background:#fff;color:#000}section{background:#fff;box-shadow:none}h2,h3,.k b{color:#000}}
 
 /* Tema claro: mesmas características, versão luminosa */
-html[data-theme=light] :root{--vd:#0b5c3d;--v:#0e9f66;--b:rgba(255,255,255,.62);--cz:rgba(14,159,102,.08);--bd:rgba(14,159,102,.22);--tx:#0b2a1e;--sd:#4c6a5c}
+html[data-theme=light]{--vd:#0b5c3d;--v:#0e9f66;--b:rgba(255,255,255,.62);--cz:rgba(14,159,102,.08);--bd:rgba(14,159,102,.22);--tx:#0b2a1e;--sd:#4c6a5c}
 html[data-theme=light] header{background:rgba(255,255,255,.6)}
 html[data-theme=light] header h1{color:#0b2a1e}
 html[data-theme=light] header button{color:var(--suave,#4c6a5c)}
@@ -206,6 +206,10 @@ details.ct-loja,table.stk tr{background:rgba(255,255,255,.045);color:var(--tx);b
 .av{color:#3d2f00}
 html[data-theme=light] details.ct-loja,html[data-theme=light] table.stk tr{background:rgba(255,255,255,.62);color:#0b2a1e}
 html[data-theme=light] .crit{color:#fff}
+
+/* Tema claro: só fontes escuras (regra de Bruno, 31/12/2026) */
+html[data-theme=light] ol.it li span:before,html[data-theme=light] details.ct-loja summary,html[data-theme=light] h3,html[data-theme=light] .ord,html[data-theme=light] .leg a,html[data-theme=light] table.stk td[data-l=Atendente]{color:#0b2a1e}
+html[data-theme=light] .vz,html[data-theme=light] .leg,html[data-theme=light] .k div,html[data-theme=light] .k small,html[data-theme=light] header small{color:#3d574b}
 </style>
 </head>
 <body>
