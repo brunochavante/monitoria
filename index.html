@@ -226,6 +226,11 @@ form.lg{max-width:380px;margin:8vh auto;padding:28px;border-radius:22px}
 form.lg h1{font-size:26px;margin:0 0 6px}
 form.lg label{display:block;margin-bottom:14px}
 form.lg .btn{width:100%;padding:14px;border-radius:999px}
+
+/* Login igual ao Qualidade no suporte + gráfico na paleta do aplicativo */
+form.lg{width:min(92vw,430px);margin:9vh auto;padding:30px 28px;border-radius:24px;background:var(--b);border:1px solid var(--bd);box-shadow:0 24px 48px rgba(4,40,26,.22)}
+html[data-theme=light] form.lg{background:rgba(255,255,255,.72)}
+form.lg .btn{width:auto;padding:13px 34px;background:linear-gradient(135deg,#19c37d,#0e9f66);color:#fff;border:0}
 </style>
 </head>
 <body>
@@ -586,7 +591,7 @@ function linha(p) {
 function rosca(fatias) {
   const total = fatias.reduce((s, f) => s + f[1], 0);
   if (!total) return '<p class="vz">Sem dados no período.</p>';
-  const cores = ['#003F2A', '#00A443', '#d9a400', '#b3261e'];
+  const cores = ['#0b5c3d', '#19c37d', '#d9b45b', '#c96f5a'];
   let acum = 0;
   const arcos = fatias.map(([n, q], i) => {
     const p = q / total * 100, arco = `<circle r="15.9155" cx="21" cy="21" fill="none" stroke="${cores[i]}" stroke-width="7" stroke-dasharray="${p} ${100 - p}" stroke-dashoffset="${25 - acum}"><title>${esc(n)}: ${num(p)}% (${q})</title></circle>`;
