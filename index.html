@@ -435,6 +435,13 @@ html[data-theme=light] .conquista .cq-bronze{background:rgba(205,127,50,.18)}htm
 html[data-theme=light] .conquista .cq-at{background:rgba(14,159,102,.07);border-color:rgba(14,120,80,.25)}
 html[data-theme=light] .conquista .cq-at h3{color:#8a6d00}
 @media(max-width:640px){.conquista .cq-pos{width:54px;height:54px}.conquista .cq-titulo{font-size:1.25em}}
+
+/* Aviso legivel nos dois temas (01/01/2027): escuro com letra clara, claro com letra escura */
+html:not([data-theme=light]) .av{color:#ffe9a8!important}
+html[data-theme=light] .av{color:#6b5200!important}
+.av.ok{background:rgba(25,195,125,.14)!important;border-color:rgba(25,195,125,.45)!important}
+html:not([data-theme=light]) .av.ok{color:#a9f2cd!important}
+html[data-theme=light] .av.ok{color:#0b5c3d!important}
 </style>
 </head>
 <body>
@@ -1627,7 +1634,7 @@ const Rank = (() => {
   function saida(r) {
     const L = r.lojas, A = r.atend, mens = r.tipo === 'MES' || r.mod === 'MENSAL', livre = r.tipo === 'LIVRE';
     const prov = L.provisorio ? `<p class="av">RESULTADO PROVISÓRIO: a rede tem ${L.n} monitoria(s) válida(s), abaixo do mínimo de ${r.cfg.minRede} para uma média geral confiável.</p>` : '';
-    const topo = r.fechado ? `<p class="av" style="background:#e4f4ea;border-color:#9fd1b1">Período fechado · revisão ${r.rev} · ${esc(new Date(r.em).toLocaleString('pt-BR'))} · ${esc(r.por)}. Resultado preservado: não muda com alterações de regras.</p>` : '<p class="av">Prévia ainda não publicada. Use “Fechar período” para preservar este resultado.</p>';
+    const topo = r.fechado ? `<p class="av ok">Período fechado · revisão ${r.rev} · ${esc(new Date(r.em).toLocaleString('pt-BR'))} · ${esc(r.por)}. Resultado preservado: não muda com alterações de regras.</p>` : '<p class="av">Prévia ainda não publicada. Use “Fechar período” para preservar este resultado.</p>';
     if (!L.n) return topo + `<p class="vz">Nenhuma monitoria válida em ${esc(perTxt(r))}.</p>`;
     const sem = (r.lojasCad || []).filter(l => !L.rows.some(x => x.loja === l));
     const nomes = l => l.length ? l.map(x => esc(x.nome) + ' · ' + esc(x.loja)).join('<br>') : '<span class="vz">Nenhum atendente elegível.</span>';
@@ -1641,7 +1648,7 @@ const Rank = (() => {
     <h3>Critérios com maior incidência de erro</h3>${barras([...r.incid].sort((a, b) => b.p - a.p).map(i => [i.t + (i.c ? ' (zera)' : ''), i.p, ` <small>(${i.n})</small>`]), v => Math.round(v) + '%')}
     <h3>Atendentes (nota ajustada)</h3><div class="tw"><table class="stk"><tr><th>Pos.</th><th>Atendente</th><th>Loja</th><th>Nota ajustada</th><th>Média real</th><th>Monit.</th><th>Zeradas</th></tr>
     ${A.rows.slice(0, 15).map(x => `<tr><td data-l="Pos.">${x.pos}º</td><td data-l="Atendente">${esc(x.nome)}</td><td data-l="Loja">${esc(x.loja)}</td><td data-l="Nota ajustada">${f2(x.aj)}</td><td data-l="Média real">${f2(x.media)}</td><td data-l="Monit.">${x.n}</td><td data-l="Zeradas">${x.el}</td></tr>`).join('')}</table></div>
-    <label style="display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox" id="rk-nomes" style="width:auto;margin:0">Tenho autorização para divulgar nomes de atendentes no card</label>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox" id="rk-nomes" checked style="width:auto;margin:0">Mostrar nomes dos atendentes no card (desmarque para omitir)</label>
     <div class="com-acoes"><button class="btn" data-rk="card">Gerar card</button>${r.fechado ? '' : '<button class="btn sec" data-rk="fechar">Fechar período</button>'}</div><div id="rk-card"></div>`;
   }
   async function calcular() {
