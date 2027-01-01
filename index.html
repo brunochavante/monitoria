@@ -544,7 +544,18 @@ const souQualidade = () => !!S.user && S.user.perfil === 'qualidade';
 let _comImgs = null;
 function imagensCom() {
   if (!souQualidade()) throw new Error('A aba Comunicação está disponível somente para o perfil Qualidade.');
-  if (!_comImgs) _comImgs = JSON.parse(document.getElementById('com-imgs').textContent);
+  if (!_comImgs) {
+    try { _comImgs = JSON.parse(document.getElementById('com-imgs').textContent); }
+    catch (e) {
+      // Copia cortada em cache do navegador: recarrega uma vez buscando a versao nova.
+      if (!sessionStorage.getItem('com-recarregou')) {
+        sessionStorage.setItem('com-recarregou', '1');
+        location.replace(location.pathname + '?v=' + Date.now());
+        throw new Error('Atualizando o aplicativo, um instante...');
+      }
+      throw new Error('Nao consegui ler as imagens do card. Feche e abra o aplicativo de novo; se continuar, avise o Bruno.');
+    }
+  }
   return _comImgs;
 }
 function descartaImagensCom() { _comImgs = null; }
