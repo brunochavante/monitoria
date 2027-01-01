@@ -291,8 +291,8 @@ label.flutua:focus-within>span{color:#0e9f66}
 label.flutua .campo-senha{display:block;width:100%}
 label.flutua .mostrar-senha{display:flex;align-items:center;gap:8px;margin-top:8px;position:static;background:none}
 label.flutua .mostrar-senha input{width:18px;height:18px;padding:0;border:0}
-html[data-theme=light] label.flutua>span{background:linear-gradient(180deg,#eef5f0 50%,#e1ede4 50%)}
-html:not([data-theme=light]) label.flutua>span{background:linear-gradient(180deg,#12261b 50%,#0a1a12 50%);color:#7fe3b0}
+html[data-theme=light] label.flutua>span{background:linear-gradient(180deg,#edf4ef 50%,#dde9df 50%)}
+html:not([data-theme=light]) label.flutua>span{background:linear-gradient(180deg,#0c1a11 50%,#050b07 50%);color:#7fe3b0}
 form.lg .btn,form .btn{position:relative;z-index:1}
 
 /* Mostrar senha ao lado da caixa */
@@ -390,27 +390,27 @@ html[data-theme=light] #temaBtn .bolinha{left:33px;background:linear-gradient(14
 @media(max-width:640px){.pag{flex-wrap:nowrap;justify-content:space-between}.pag .btn{min-width:92px;padding:12px 14px}}
 
 /* ===== Teste neumorfismo (video de Bruno, 01/01/2027): relevo esculpido, menu superior e chave de tema preservados ===== */
-body{background:radial-gradient(900px 460px at 78% -12%,rgba(25,195,125,.14),transparent 60%),#070f0b}
-header{background:#0a1710;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:0;box-shadow:0 10px 24px rgba(5,10,7,.55)}
-header nav.navvidro{background:#060d09;border:1px solid rgba(143,245,200,.18);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 7px 7px 16px #020503,inset -7px -7px 16px #20382a}
+body{background:#060d09;color:#eafff3}
+header{background:#060d09;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:0;box-shadow:16px 16px 34px #020604,-16px -16px 34px #1c3826}
+header nav.navvidro{background:#050b07;border:1px solid rgba(255,255,255,.06);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 8px 8px 16px #020604,inset -8px -8px 16px #1c3826}
 .navwrap .orb{box-shadow:6px 6px 14px #030805,-4px -4px 10px #20382a,0 0 22px rgba(25,195,125,.55),0 12px 26px rgba(0,160,135,.40)}
-main section,.card,form.lg,dialog{background:#12261b;border:1px solid rgba(143,245,200,.13);box-shadow:11px 11px 24px #030805,-11px -11px 24px #1e3628!important}
-main .k>div{box-shadow:9px 9px 20px #030805,-9px -9px 20px #1e3628,0 0 20px rgba(25,195,125,.28)!important}
-input,select,textarea{background:#0a1a12;border:1px solid rgba(143,245,200,.20);box-shadow:inset 6px 6px 13px #030805,inset -6px -6px 13px #20382a}
-header .ac button,main .btn,main button.btn,main .btn.sec{box-shadow:7px 7px 16px #030805,-6px -6px 14px #20382a,0 0 16px rgba(25,195,125,.30)}
+main section,.card,form.lg,dialog{background:#0c1a11;border:1px solid rgba(255,255,255,.06);border-radius:27px;box-shadow:16px 16px 34px #020604,-16px -16px 34px #1c3826!important}
+main .k>div{background:#0c1a11;border:1px solid rgba(255,255,255,.06);box-shadow:12px 12px 26px #020604,-12px -12px 26px #1c3826!important}
+input,select,textarea{background:#050b07;border:1px solid rgba(255,255,255,.06);box-shadow:inset 7px 7px 14px #020604,inset -7px -7px 14px #1c3826}
+header .ac button,main .btn,main button.btn,main .btn.sec{border-color:transparent;box-shadow:10px 10px 22px #020604,-10px -10px 22px #1c3826}
 header .ac button:active,main .btn:active{box-shadow:inset 4px 4px 9px rgba(4,40,26,.45),inset -4px -4px 9px rgba(255,255,255,.18)}
-.prog,.bar{background:#060d09;box-shadow:inset 4px 4px 9px #020503,inset -4px -4px 9px #20382a}.prog>div,.bar>div{box-shadow:0 0 14px rgba(25,195,125,.65)}
-.sn label{background:#0e2016;box-shadow:6px 6px 14px #030805,-6px -6px 14px #1e3628}.sn label:has(input:checked){box-shadow:0 0 16px rgba(25,195,125,.50),6px 6px 14px #030805}
-html[data-theme=light] body{background:radial-gradient(900px 460px at 78% -12%,rgba(25,195,125,.18),transparent 60%),#dde9df}
-html[data-theme=light] header{background:#dde9df;box-shadow:0 10px 24px rgba(120,150,130,.35)}
-html[data-theme=light] header nav.navvidro{background:#d3e2d6;border:1px solid rgba(14,120,80,.18);box-shadow:inset 6px 6px 14px #aebfae,inset -6px -6px 14px #f2f8f3}
+.prog,.bar{background:#050b07;box-shadow:inset 6px 6px 12px #020604,inset -6px -6px 12px #1c3826}.prog>div,.bar>div{box-shadow:0 0 14px rgba(25,195,125,.65)}
+.sn label{background:#0c1a11;border-color:transparent;box-shadow:8px 8px 18px #020604,-8px -8px 18px #1c3826}.sn label:has(input:checked){box-shadow:0 0 16px rgba(25,195,125,.50),6px 6px 14px #030805}
+html[data-theme=light] body{background:#e6f0e9;color:#0b2a1e}
+html[data-theme=light] header{background:#e6f0e9;box-shadow:16px 16px 34px #b9cfbe,-16px -16px 34px #ffffff}
+html[data-theme=light] header nav.navvidro{background:#dde9df;border:1px solid rgba(255,255,255,.55);box-shadow:inset 8px 8px 16px #b9cfbe,inset -8px -8px 16px #ffffff}
 html[data-theme=light] .navwrap .orb{box-shadow:6px 6px 14px #b7cbbd,-4px -4px 10px #ffffff,0 10px 24px rgba(0,160,135,.30)}
-html[data-theme=light] main section,html[data-theme=light] .card,html[data-theme=light] form.lg,html[data-theme=light] dialog{background:#eef5f0;border:1px solid rgba(14,120,80,.12);box-shadow:10px 10px 22px #b4c8b8,-10px -10px 22px #ffffff!important}
-html[data-theme=light] main .k>div{box-shadow:8px 8px 18px #c2d3c6,-8px -8px 18px #ffffff!important}
-html[data-theme=light] input,html[data-theme=light] select,html[data-theme=light] textarea{background:#e1ede4;border:1px solid rgba(14,120,80,.20);box-shadow:inset 5px 5px 11px #b0c2b2,inset -5px -5px 11px #f7fcf8}
-html[data-theme=light] header .ac button,html[data-theme=light] main .btn,html[data-theme=light] main .btn.sec{box-shadow:6px 6px 14px #c2d3c6,-5px -5px 12px #ffffff}
-html[data-theme=light] .prog,html[data-theme=light] .bar{background:#d3e2d6;box-shadow:inset 4px 4px 9px #aebfae,inset -4px -4px 9px #f2f8f3}
-html[data-theme=light] .sn label{box-shadow:5px 5px 12px #c2d3c6,-5px -5px 12px #ffffff}
+html[data-theme=light] main section,html[data-theme=light] .card,html[data-theme=light] form.lg,html[data-theme=light] dialog{background:#edf4ef;border:1px solid rgba(255,255,255,.55);border-radius:27px;box-shadow:16px 16px 34px #b9cfbe,-16px -16px 34px #ffffff!important;color:#0b2a1e}
+html[data-theme=light] main .k>div{background:#edf4ef;border:1px solid rgba(255,255,255,.55);box-shadow:12px 12px 26px #b9cfbe,-12px -12px 26px #ffffff!important}
+html[data-theme=light] input,html[data-theme=light] select,html[data-theme=light] textarea{background:#dde9df;border:1px solid rgba(255,255,255,.55);box-shadow:inset 7px 7px 14px #b9cfbe,inset -7px -7px 14px #ffffff;color:#0b2a1e}
+html[data-theme=light] header .ac button,html[data-theme=light] main .btn,html[data-theme=light] main .btn.sec{border-color:transparent;box-shadow:10px 10px 22px #b9cfbe,-10px -10px 22px #ffffff}
+html[data-theme=light] .prog,html[data-theme=light] .bar{background:#dde9df;box-shadow:inset 6px 6px 12px #b9cfbe,inset -6px -6px 12px #ffffff}
+html[data-theme=light] .sn label{background:#edf4ef;box-shadow:8px 8px 18px #b9cfbe,-8px -8px 18px #ffffff}
 @media print{header,main section,.card,form.lg{box-shadow:none!important}}
 
 /* Conquista oficial do lider (01/01/2027): objeto transparente no padrao do card, sem fundo branco */
