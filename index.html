@@ -1672,7 +1672,7 @@ const Rank = (() => {
     if (!LS.set('rk_fech', fech)) { fech.pop(); return msg('Não foi possível gravar neste navegador. Faça o backup e libere espaço.', true); }
     res = snap; if (S.view === 'comunicacao') render();
     if (Array.isArray(S.db.ranking_oficial)) {
-      try { await api('salvar', { aba: 'ranking_oficial', registro: { id: snap.tipo + '_' + snap.per[0] + '_' + snap.per[1] + '_r' + rev, tipo: snap.tipo || snap.mod, per_inicio: snap.per[0], per_fim: snap.per[1], rev, em: snap.em, por: snap.por, dados: JSON.stringify(snap) } }); msg('Período fechado e publicado para os líderes (revisão ' + rev + ').'); }
+      try { await api('salvar', { aba: 'ranking_oficial', registro: { id: snap.tipo + '_' + snap.per[0] + '_' + snap.per[1] + '_r' + rev, tipo: snap.tipo || snap.mod, per_inicio: snap.per[0], per_fim: snap.per[1], rev, em: snap.em, por: snap.por, dados: JSON.stringify({ ...snap, lojas: { rows: (snap.lojas?.rows || []).filter(l => l.pos <= 3) }, atend: { excelencia: snap.atend?.excelencia || [], destaque: snap.atend?.destaque || [], evolucao: snap.atend?.evolucao || [] } }) } }); msg('Período fechado e publicado para os líderes (revisão ' + rev + ').'); }
       catch { msg('Período fechado neste aparelho (revisão ' + rev + '), mas o servidor não aceitou publicar para os líderes.', true); }
     } else msg('Período fechado neste aparelho (revisão ' + rev + '). Para o líder ver a conquista, o código GS precisa da parte do ranking oficial.');
   }
