@@ -1649,7 +1649,11 @@ const Rank = (() => {
     <h3>Atendentes (nota ajustada)</h3><div class="tw"><table class="stk"><tr><th>Pos.</th><th>Atendente</th><th>Loja</th><th>Nota ajustada</th><th>Média real</th><th>Monit.</th><th>Zeradas</th></tr>
     ${A.rows.slice(0, 15).map(x => `<tr><td data-l="Pos.">${x.pos}º</td><td data-l="Atendente">${esc(x.nome)}</td><td data-l="Loja">${esc(x.loja)}</td><td data-l="Nota ajustada">${f2(x.aj)}</td><td data-l="Média real">${f2(x.media)}</td><td data-l="Monit.">${x.n}</td><td data-l="Zeradas">${x.el}</td></tr>`).join('')}</table></div>
     <label style="display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox" id="rk-nomes" checked style="width:auto;margin:0">Mostrar nomes dos atendentes no card (desmarque para omitir)</label>
-    <div class="com-acoes"><button class="btn" data-rk="card">Gerar card</button>${r.fechado ? '' : '<button class="btn sec" data-rk="fechar">Fechar período</button>'}</div><div id="rk-card"></div>`;
+    <div class="com-acoes"><button class="btn" data-rk="card">Gerar card</button>${r.fechado ? '' : '<button class="btn sec" data-rk="fechar">Fechar período</button>'}</div><div id="rk-card"></div>
+    <h3>Prévia da conquista do líder (teste, sem publicar)</h3>
+    <p class="leg">Veja exatamente a seção que o líder da loja escolhida verá no Panorama quando este resultado for fechado. Nada é publicado neste teste.</p>
+    <div class="g"><label>Loja<select id="rk-previa-loja">${[...new Set([...(r.lojasCad || []), ...L.rows.map(x => x.loja)])].sort().map(l => `<option>${esc(l)}</option>`).join('')}</select></label></div>
+    <div class="com-acoes"><button class="btn sec" data-rk="previa">Ver prévia da conquista</button></div><div id="rk-previa"></div>`;
   }
   async function calcular() {
     if (S.user.perfil !== 'qualidade') return msg('Disponível somente para o perfil Qualidade.', true);
@@ -1814,6 +1818,12 @@ const Rank = (() => {
     T('Juntos somos mais fortes!', 540, 1908, 28, 700, '#003F2A', 'center');
     return cv;
   }
+  function previaConquista() {
+    if (!res) return;
+    const loja = $('#rk-previa-loja')?.value || '';
+    const html = conquistaHTML({ ...res, fechado: true }, loja);
+    $('#rk-previa').innerHTML = html || `<p class="av">A loja ${esc(loja)} não tem conquista neste resultado: a seção não aparece no Panorama do líder dela.</p>`;
+  }
   async function gerarCard() {
     if (!res) return;
     const st = $('#rk-st'), nomes = !!$('#rk-nomes')?.checked;
@@ -1841,7 +1851,7 @@ const Rank = (() => {
     const a = b.dataset.rk;
     if (a === 'calc') calcular(); else if (a === 'fechar') fechar(); else if (a === 'metodo') metodo(); else if (a === 'metodopdf') metodoPdf();
     else if (a === 'cfg') cfgTela(); else if (a === 'cfgsalvar') cfgSalvar(); else if (a === 'cfgpadrao') cfgPadrao(); else if (a === 'backup') backup();
-    else if (a === 'card') gerarCard(); else if (a === 'png') baixarBlob(pic.blob, pic.nome + '.png'); else if (a === 'pdf') cardPdf(); else if (a === 'zap') zap();
+    else if (a === 'card') gerarCard(); else if (a === 'previa') previaConquista(); else if (a === 'png') baixarBlob(pic.blob, pic.nome + '.png'); else if (a === 'pdf') cardPdf(); else if (a === 'zap') zap();
     else if (a.startsWith('ver:')) { res = fech[+a.slice(4)]; pic = null; render(); }
   });
   const limpar = () => { res = null; pic = null; };
