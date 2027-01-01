@@ -71,13 +71,14 @@ th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--cz)}
 .leg a{color:var(--vd)}
 /* tabelas "empilhadas" em cartões no celular */
 @media(max-width:700px){
- table.stk,table.stk tbody{display:block}
+ table.stk,table.stk tbody{display:block;width:100%}
+ .tw:has(>table.stk){overflow-x:visible;-webkit-mask-image:none;mask-image:none}
  table.stk tr:has(th){display:none}
- table.stk tr{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;border:1px solid var(--bd);margin-bottom:16px;padding:18px;background:#fbfdfb;border-radius:22px;overflow-wrap:anywhere}
- table.stk td{display:block;border:0;padding:0;text-align:left;min-width:0;font-size:14px}
+ table.stk tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 16px;border:1px solid var(--bd);margin-bottom:16px;padding:18px;background:#fbfdfb;border-radius:22px;overflow-wrap:anywhere;box-sizing:border-box;max-width:100%}
+ table.stk td{display:block;border:0;padding:0;text-align:left;min-width:0;font-size:14px;overflow-wrap:anywhere}
  table.stk td:before{content:attr(data-l);display:block;font-size:11px;font-weight:600;color:var(--sd)}
- table.stk td[data-l=Atendente]{grid-column:1/-1;order:-1;font-weight:700;color:var(--vd);font-size:15px}
- table.stk td[data-l=Atendente]:before{display:none}
+ table.stk td[data-l=Atendente],table.stk td[data-l=Loja]{grid-column:1/-1;order:-1;font-weight:800;color:var(--vd);font-size:17px}
+ table.stk td[data-l=Atendente]:before,table.stk td[data-l=Loja]:before{display:none}
  table.stk td[data-l=Serviço]{grid-column:1/-1}
  table.stk td[data-l=Atendente]+td{}
 }
@@ -416,24 +417,20 @@ html[data-theme=light] .sn label{background:linear-gradient(145deg,rgba(255,255,
 /* Conquista oficial do lider (01/01/2027): objeto transparente no padrao do card, sem fundo branco */
 .conquista{background:transparent!important;border:0!important;box-shadow:none!important;padding:18px;margin-bottom:14px;overflow-wrap:anywhere}
 .conquista .cq-per{color:var(--suave,#9db8aa);font-size:.85em;letter-spacing:.04em;text-transform:uppercase;margin:0 0 12px;line-height:1.5;overflow-wrap:anywhere}
-.conquista .cq-medalha{border-radius:22px;padding:18px;display:flex;gap:16px;align-items:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-.conquista .cq-ouro{background:rgba(212,175,55,.16);border:2px solid rgba(212,175,55,.75);box-shadow:0 14px 34px rgba(120,90,0,.28)}
-.conquista .cq-prata{background:rgba(192,192,192,.14);border:2px solid rgba(192,192,192,.70);box-shadow:0 14px 34px rgba(80,85,90,.25)}
-.conquista .cq-bronze{background:rgba(205,127,50,.15);border:2px solid rgba(205,127,50,.72);box-shadow:0 14px 34px rgba(120,70,20,.28)}
+.conquista .cq-medalha{border-radius:24px;padding:20px;display:flex;gap:16px;align-items:center;color:#241a00}
+.conquista .cq-ouro{background:linear-gradient(145deg,rgba(255,255,255,.55),rgba(255,255,255,.08) 45%,rgba(0,0,0,.06)),linear-gradient(135deg,#ffec9e,#f3d267 48%,#d4af37);border:2px solid #b8912a;box-shadow:0 14px 34px rgba(120,90,0,.30),inset 0 1px 0 rgba(255,255,255,.75)}
+.conquista .cq-prata{background:linear-gradient(145deg,rgba(255,255,255,.65),rgba(255,255,255,.10) 45%,rgba(0,0,0,.05)),linear-gradient(135deg,#ffffff,#e8ecee 48%,#c0c0c0);border:2px solid #9aa1a8;box-shadow:0 14px 34px rgba(80,85,90,.28),inset 0 1px 0 rgba(255,255,255,.85)}
+.conquista .cq-bronze{background:linear-gradient(145deg,rgba(255,255,255,.50),rgba(255,255,255,.07) 45%,rgba(0,0,0,.06)),linear-gradient(135deg,#ffdcb0,#eda76a 48%,#cd7f32);border:2px solid #a86428;box-shadow:0 14px 34px rgba(120,70,20,.30),inset 0 1px 0 rgba(255,255,255,.70)}
 .conquista .cq-pos{flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:1.5em;font-weight:800;color:#1b1b1b}
-.conquista .cq-trofeu{flex:none;width:72px;text-align:center}.conquista .cq-trofeu svg{width:64px;height:64px;display:block;margin:0 auto;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35))}.conquista .cq-trofeu b{display:inline-block;margin-top:2px;padding:1px 12px;border-radius:999px;color:#1b1b1b;font-size:.95em}
+.conquista .cq-trofeu{flex:none;width:88px;text-align:center}.conquista .cq-trofeu svg{width:84px;height:84px;display:block;margin:0 auto;filter:none}.conquista .cq-trofeu b{display:inline-block;margin-top:2px;padding:1px 12px;border-radius:999px;color:#1b1b1b;font-size:.95em}
 .conquista .cq-ouro .cq-pos{background:#D4AF37}.conquista .cq-prata .cq-pos{background:#C0C0C0}.conquista .cq-bronze .cq-pos{background:#CD7F32}
 .conquista .cq-titulo{font-size:1.45em;font-weight:800;line-height:1.15;margin:0}
-.conquista .cq-ouro .cq-titulo{color:#e8c95a}.conquista .cq-prata .cq-titulo{color:#d7dbde}.conquista .cq-bronze .cq-titulo{color:#e0a266}
-.conquista .cq-nota{font-weight:700;margin:4px 0 0}.conquista .cq-det{color:var(--suave,#9db8aa);margin:2px 0 0}
+.conquista .cq-ouro .cq-titulo{color:#5c4700}.conquista .cq-prata .cq-titulo{color:#33383d}.conquista .cq-bronze .cq-titulo{color:#5f3a12}
+.conquista .cq-nota{font-weight:800;margin:4px 0 0;color:#241a00}.conquista .cq-det{color:rgba(36,26,0,.78);margin:2px 0 0;font-weight:600}
 .conquista .cq-comp{display:inline-block;margin-top:8px;padding:3px 12px;border-radius:999px;border:1px solid currentColor;font-size:.82em;font-weight:700}
-.conquista .cq-at{margin-top:12px;border-radius:20px;padding:16px 18px;background:rgba(143,245,200,.07);border:1px solid rgba(143,245,200,.22);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-.conquista .cq-at h3{margin:0 0 6px;color:#e8c95a}.conquista .cq-at p{margin:2px 0}
-html[data-theme=light] .conquista .cq-ouro{background:rgba(212,175,55,.20)}html[data-theme=light] .conquista .cq-ouro .cq-titulo{color:#8a6d00}
-html[data-theme=light] .conquista .cq-prata{background:rgba(160,165,170,.16)}html[data-theme=light] .conquista .cq-prata .cq-titulo{color:#4d5156}
-html[data-theme=light] .conquista .cq-bronze{background:rgba(205,127,50,.18)}html[data-theme=light] .conquista .cq-bronze .cq-titulo{color:#8c5a1f}
-html[data-theme=light] .conquista .cq-at{background:rgba(14,159,102,.07);border-color:rgba(14,120,80,.25)}html[data-theme=light] .conquista .cq-per{color:#4c6a5c}
-html[data-theme=light] .conquista .cq-at h3{color:#8a6d00}
+.conquista .cq-at{margin-top:12px;border-radius:20px;padding:16px 18px;background:linear-gradient(145deg,rgba(255,255,255,.55),rgba(255,255,255,.08) 45%),linear-gradient(135deg,#fff6d6,#f3d267);border:2px solid #b8912a;color:#241a00;box-shadow:inset 0 1px 0 rgba(255,255,255,.75)}
+.conquista .cq-at h3{margin:0 0 6px;color:#5c4700}.conquista .cq-at p{margin:2px 0}
+html[data-theme=light] .conquista .cq-per{color:#4c6a5c}
 @media(max-width:640px){.conquista .cq-pos{width:54px;height:54px}.conquista .cq-titulo{font-size:1.25em}}
 
 /* Aviso legivel nos dois temas (01/01/2027): escuro com letra clara, claro com letra escura */
@@ -1570,10 +1567,10 @@ const RK = (() => {
   const bayes = (m, n, mu, k) => (m * n + mu * k) / (n + k);
   const diasPeriodo = p => Math.round((new Date(p[1] + 'T12:00:00') - new Date(p[0] + 'T12:00:00')) / 864e5) + 1;
   const conf = (n, dias, c) => { const lim = dias <= 10 ? c.conf.SEMANAL : c.conf.MENSAL; return n < lim[0] ? 'Amostra insuficiente' : n < lim[1] ? 'Amostra em consolidação' : 'Amostra representativa'; };
-  function posicoes(l, cmp) {
+  function posicoes(l, cmp, empate = cmp) {
     const nm = x => String(x.nome || x.loja);
     l.sort((a, b) => cmp(a, b) || nm(a).localeCompare(nm(b), 'pt-BR'));
-    l.forEach((x, i) => { x.pos = i && !cmp(l[i - 1], x) ? l[i - 1].pos : i + 1; });
+    l.forEach((x, i) => { x.pos = i && !empate(l[i - 1], x) ? l[i - 1].pos : i + 1; });
     l.forEach(x => { x.empate = l.some(y => y !== x && y.pos === x.pos); });
     return l;
   }
@@ -1604,7 +1601,7 @@ const RK = (() => {
     };
     const cur = agr(sel(regs, per)), prv = ant ? agr(sel(regs, ant)) : null;
     const rows = [...cur.m.values()].map(x => { const p = prv && prv.m.get(x.loja); return { ...x, pctZ: x.pz / x.n * 100, conf: conf(x.n, diasPeriodo(per), c), evo: p ? x.aj - p.aj : null }; });
-    posicoes(rows, (a, b) => R(b.aj) - R(a.aj) || R(a.pctZ) - R(b.pctZ) || b.n - a.n);
+    posicoes(rows, (a, b) => R(b.aj) - R(a.aj) || R(a.pctZ) - R(b.pctZ) || b.n - a.n, (a, b) => R(b.aj) - R(a.aj));   // empate na nota ajustada = posicao compartilhada; % zeradas e volume so ordenam a exibicao
     return { mu: cur.mu, n: cur.n, provisorio: cur.n < c.minRede, rows };
   }
   function atend(regs, per, ant, c) {
@@ -1665,7 +1662,7 @@ const Rank = (() => {
     ['Como a nota é calculada', 'A monitoria tem 8 critérios de 12,5 pontos cada (total 100). Resposta SIM mantém os pontos; NÃO em critério comum desconta 12,5.'],
     ['Por que uma monitoria pode receber zero', 'Cadastro, débitos no CPF, agenda do contrato, script na nota e anexo da documentação são eliminatórios: um NÃO em qualquer um deles zera somente aquela monitoria. O critério que causou o zero fica identificado. Monitorias incompletas não entram no cálculo.'],
     ['Por que lojas com poucas avaliações recebem ajuste estatístico', 'Uma loja com 4 monitorias e média 100% não é, estatisticamente, melhor que uma com 100 monitorias e média 95%. Por isso a classificação usa a média bayesiana: Nota ajustada = (média real × nº de monitorias + média da rede × peso de referência) ÷ (nº de monitorias + peso de referência). Com poucas monitorias a nota se aproxima da média da rede; com muitas, aproxima-se da média real da própria loja.'],
-    ['Por que o volume não gera pontos extras', 'A quantidade de monitorias só aumenta a confiança no resultado. Não soma pontos. Aparece apenas como último critério de desempate (1º nota ajustada, 2º menor % de monitorias zeradas, 3º maior quantidade).'],
+    ['Por que o volume não gera pontos extras', 'A quantidade de monitorias só aumenta a confiança no resultado. Não soma pontos. Empate na nota ajustada divide a mesma posição (pódio compartilhado); menor % de zeradas e maior quantidade só ordenam a exibição entre as lojas empatadas, sem tirar a posição de ninguém.'],
     ['Como funciona a classificação individual', 'Excelência: todas as monitorias do período com nota 100, nenhuma zerada e quantidade mínima configurada. Destaque Individual: melhor nota ajustada entre os que têm o mínimo de monitorias. Maior Evolução: maior melhora da média real sobre o período anterior equivalente, exigindo amostra mínima nos dois períodos. Empates reconhecem todos.'],
     ['Como é calculado o ranking por período', 'O recorte é o período escolhido: semana (segunda a domingo da data de referência), mês completo ou período livre (data inicial e final). Entram as monitorias normais e as contratuais do período; registros antigos Semanal/Mensal contam como Normal. A evolução compara com o período anterior equivalente (semana anterior, mês anterior ou bloco anterior com o mesmo número de dias).'],
     ['O que significa confiabilidade da amostra', 'Amostra insuficiente, em consolidação ou representativa, conforme a quantidade de monitorias da loja no período (limites configuráveis: períodos de até 10 dias usam os limites curtos; períodos maiores, os limites longos). Resultado com a rede abaixo do mínimo é marcado como PROVISÓRIO.']
@@ -1828,18 +1825,19 @@ const Rank = (() => {
     } catch { y += 10; }
     const P = { 1: ['#D4AF37', '#fff6d6', '#8a6d00'], 2: ['#C0C0C0', '#f1f3f4', '#4d5156'], 3: ['#CD7F32', '#fbefe3', '#8c5a1f'] };
     if (!L.rows.length) T('Sem monitorias válidas no período', 540, y + 100, 40, 700, '#003F2A', 'center');
-    L.rows.filter(l => l.pos <= 3).slice(0, 3).forEach((l, i) => {
-      const alt = i === 0 ? 210 : 160, [c, bg, tc] = P[Math.min(l.pos, 3)], cy = y + alt / 2;
+    const podio = L.rows.filter(l => l.pos <= 3);   // empate entra inteiro: nada de cortar em 3 linhas
+    podio.forEach((l, i) => {
+      const alt = podio.length <= 3 ? (i === 0 ? 210 : 160) : Math.max(104, Math.floor(578 / podio.length) - 16), [c, bg, tc] = P[Math.min(l.pos, 3)], cy = y + alt / 2;
       box(60, y, 960, alt, bg, c, i === 0 ? 6 : 3);
       x.fillStyle = c; x.beginPath(); x.arc(150, cy, i === 0 ? 56 : 44, 0, 7); x.fill();
       T(l.pos + 'º', 150, cy + (i === 0 ? 18 : 14), i === 0 ? 50 : 38, 700, '#1b1b1b', 'center', 90);
-      const k = i === 0 ? 1.12 : 1, tx0 = 235;
+      const k = (podio.length <= 3 ? (i === 0 ? 1.12 : 1) : alt / 160), tx0 = 235;
       T((i === 0 && mens ? 'LOJA CAMPEÃ · ' : '') + l.loja, tx0, y + 55 * k, 42 * k, 700, '#12261d', 'left', 770);
       T('Nota ajustada ' + f1(l.aj), tx0, y + 104 * k, 38 * k, 700, tc, 'left', 770);
       const ev = l.evo == null ? '' : (l.evo > 0.005 ? '  ▲ ' : l.evo < -0.005 ? '  ▼ ' : '  = ') + f1(Math.abs(l.evo));
       T(`${l.n} monitorias · ${f1(l.pctZ)}% zeradas${ev}`, tx0, y + 142 * k, 27 * k, 400, '#5a6e64', 'left', 620);
       { // troféu na cor da classificação
-        const cx = 930, cy0 = y + alt / 2, sc = i === 0 ? 1.15 : 0.95, esc2 = ['#8a6d00', '#6b7178', '#8c5a1f'][Math.min(l.pos, 3) - 1];
+        const cx = 930, cy0 = y + alt / 2, sc = podio.length <= 3 ? (i === 0 ? 1.15 : 0.95) : Math.min(0.95, alt / 160), esc2 = ['#8a6d00', '#6b7178', '#8c5a1f'][Math.min(l.pos, 3) - 1];
         x.save(); x.translate(cx, cy0); x.scale(sc, sc);
         x.strokeStyle = c; x.lineWidth = 7; x.lineCap = 'round';
         x.beginPath(); x.moveTo(-24, -34); x.quadraticCurveTo(-52, -30, -44, -6); x.quadraticCurveTo(-38, 10, -20, 12); x.stroke();
