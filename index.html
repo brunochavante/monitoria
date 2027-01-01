@@ -361,6 +361,17 @@ main .k>div:first-child b,main .k>div:first-child small,main .k>div:first-child 
   header nav.navvidro{height:60px;padding:0 10px}
   header nav.navvidro button{font-size:10.5px}
 }
+
+/* Foto de Bruno (31/12/2026): chave no canto superior direito, cards e botoes no verde selecionado */
+#temaBtn{left:auto;bottom:auto}
+header .topo #temaBtn{left:auto;right:0}
+main .k>div{background:linear-gradient(145deg,#35c9ae,#078a76 60%,#046c5f);border-color:transparent;color:#eafff6}
+main .k>div b,main .k>div small,main .k>div span{color:#fff}
+html[data-theme=light] main .k>div{background:linear-gradient(145deg,#35c9ae,#078a76 60%,#046c5f);color:#eafff6}
+html[data-theme=light] main .k>div b,html[data-theme=light] main .k>div small,html[data-theme=light] main .k>div span{color:#fff}
+header .ac button,main .btn,main button.btn,main .btn.sec{background:linear-gradient(145deg,#35c9ae,#078a76 60%,#046c5f);color:#fff;border:1px solid transparent;font-weight:700}
+html[data-theme=light] header .ac button,html[data-theme=light] main .btn,html[data-theme=light] main .btn.sec{background:linear-gradient(145deg,#35c9ae,#078a76 60%,#046c5f);color:#fff;border-color:transparent}
+header .ac button:hover,main .btn:hover:not(:disabled){background:linear-gradient(145deg,#3fd8ba,#089a82 60%,#056856)}
 </style>
 </head>
 <body>
