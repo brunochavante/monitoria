@@ -73,7 +73,7 @@ th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--cz)}
 @media(max-width:700px){
  table.stk,table.stk tbody{display:block}
  table.stk tr:has(th){display:none}
- table.stk tr{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;border:1px solid var(--bd);margin-bottom:10px;padding:10px 12px;background:#fbfdfb}
+ table.stk tr{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;border:1px solid var(--bd);margin-bottom:16px;padding:18px;background:#fbfdfb;border-radius:22px;overflow-wrap:anywhere}
  table.stk td{display:block;border:0;padding:0;text-align:left;min-width:0;font-size:14px}
  table.stk td:before{content:attr(data-l);display:block;font-size:11px;font-weight:600;color:var(--sd)}
  table.stk td[data-l=Atendente]{grid-column:1/-1;order:-1;font-weight:700;color:var(--vd);font-size:15px}
@@ -202,9 +202,9 @@ html[data-theme=light] #temaBtn{background:rgba(255,255,255,.85);color:#0b2a1e;b
 
 /* Contraste: fundo claro nunca com fonte clara (correção 31/12/2026) */
 .crit{background:linear-gradient(135deg,#19c37d,#0e9f66);background:linear-gradient(135deg in oklch,#19c37d,#0e9f66);color:#04120c;border-radius:999px;padding:2px 8px}
-details.ct-loja,table.stk tr{background:rgba(255,255,255,.045);color:var(--tx);border-radius:14px}
+details.ct-loja,table.stk tr{background:#0c1a11;color:var(--tx);border-radius:22px;box-shadow:12px 12px 26px #020604,-12px -12px 26px #1c3826}
 .av{color:#3d2f00}
-html[data-theme=light] details.ct-loja,html[data-theme=light] table.stk tr{background:rgba(255,255,255,.62);color:#0b2a1e}
+html[data-theme=light] details.ct-loja,html[data-theme=light] table.stk tr{background:#edf4ef;color:#0b2a1e;box-shadow:12px 12px 26px #b9cfbe,-12px -12px 26px #ffffff}
 html[data-theme=light] .crit{color:#fff}
 
 /* Tema claro: só fontes escuras (regra de Bruno, 31/12/2026) */
@@ -395,7 +395,7 @@ header{background:#060d09;-webkit-backdrop-filter:none;backdrop-filter:none;bord
 header nav.navvidro{background:#050b07;border:1px solid rgba(255,255,255,.06);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 8px 8px 16px #020604,inset -8px -8px 16px #1c3826}
 .navwrap .orb{box-shadow:6px 6px 14px #030805,-4px -4px 10px #20382a,0 0 22px rgba(25,195,125,.55),0 12px 26px rgba(0,160,135,.40)}
 main section,.card,form.lg,dialog{background:#0c1a11;border:1px solid rgba(255,255,255,.06);border-radius:27px;box-shadow:16px 16px 34px #020604,-16px -16px 34px #1c3826!important}
-main .k>div{background:#0c1a11;border:1px solid rgba(255,255,255,.06);box-shadow:12px 12px 26px #020604,-12px -12px 26px #1c3826!important}
+main .k>div{background:#0c1a11;border:1px solid rgba(255,255,255,.06);box-shadow:12px 12px 26px #020604,-12px -12px 26px #1c3826!important;color:#9db8aa}main .k>div b{color:#eafff3}main .k>div small{color:#9db8aa}main .k>div:first-child{background:linear-gradient(145deg,#35c9ae,#078a76 60%,#046c5f);color:#eafff6}main .k>div:first-child b,main .k>div:first-child small{color:#fff}
 input,select,textarea{background:#050b07;border:1px solid rgba(255,255,255,.06);box-shadow:inset 7px 7px 14px #020604,inset -7px -7px 14px #1c3826}
 header .ac button,main .btn,main button.btn,main .btn.sec{border-color:transparent;box-shadow:10px 10px 22px #020604,-10px -10px 22px #1c3826}
 header .ac button:active,main .btn:active{box-shadow:inset 4px 4px 9px rgba(4,40,26,.45),inset -4px -4px 9px rgba(255,255,255,.18)}
@@ -406,7 +406,7 @@ html[data-theme=light] header{background:#e6f0e9;box-shadow:16px 16px 34px #b9cf
 html[data-theme=light] header nav.navvidro{background:#dde9df;border:1px solid rgba(255,255,255,.55);box-shadow:inset 8px 8px 16px #b9cfbe,inset -8px -8px 16px #ffffff}
 html[data-theme=light] .navwrap .orb{box-shadow:6px 6px 14px #b7cbbd,-4px -4px 10px #ffffff,0 10px 24px rgba(0,160,135,.30)}
 html[data-theme=light] main section,html[data-theme=light] .card,html[data-theme=light] form.lg,html[data-theme=light] dialog{background:#edf4ef;border:1px solid rgba(255,255,255,.55);border-radius:27px;box-shadow:16px 16px 34px #b9cfbe,-16px -16px 34px #ffffff!important;color:#0b2a1e}
-html[data-theme=light] main .k>div{background:#edf4ef;border:1px solid rgba(255,255,255,.55);box-shadow:12px 12px 26px #b9cfbe,-12px -12px 26px #ffffff!important}
+html[data-theme=light] main .k>div{background:#edf4ef;border:1px solid rgba(255,255,255,.55);box-shadow:12px 12px 26px #b9cfbe,-12px -12px 26px #ffffff!important;color:#4c6a5c}html[data-theme=light] main .k>div b{color:#0b2a1e}html[data-theme=light] main .k>div small{color:#4c6a5c}html[data-theme=light] main .k>div:first-child{background:linear-gradient(145deg,#35c9ae,#078a76 60%,#046c5f);color:#eafff6}html[data-theme=light] main .k>div:first-child b,html[data-theme=light] main .k>div:first-child small{color:#fff}html[data-theme=light] main .k>div:not(:first-child) small.up{color:#0e7a52}html[data-theme=light] main .k>div:not(:first-child) small.dn{color:#b3261e}
 html[data-theme=light] input,html[data-theme=light] select,html[data-theme=light] textarea{background:#dde9df;border:1px solid rgba(255,255,255,.55);box-shadow:inset 7px 7px 14px #b9cfbe,inset -7px -7px 14px #ffffff;color:#0b2a1e}
 html[data-theme=light] header .ac button,html[data-theme=light] main .btn,html[data-theme=light] main .btn.sec{border-color:transparent;box-shadow:10px 10px 22px #b9cfbe,-10px -10px 22px #ffffff}
 html[data-theme=light] .prog,html[data-theme=light] .bar{background:#dde9df;box-shadow:inset 6px 6px 12px #b9cfbe,inset -6px -6px 12px #ffffff}
@@ -414,8 +414,8 @@ html[data-theme=light] .sn label{background:#edf4ef;box-shadow:8px 8px 18px #b9c
 @media print{header,main section,.card,form.lg{box-shadow:none!important}}
 
 /* Conquista oficial do lider (01/01/2027): objeto transparente no padrao do card, sem fundo branco */
-.conquista{background:transparent!important;border:0!important;box-shadow:none!important;padding:4px 2px 10px;margin-bottom:6px}
-.conquista .cq-per{color:var(--suave,#9db8aa);font-size:.85em;letter-spacing:.04em;text-transform:uppercase;margin:0 0 10px}
+.conquista{background:transparent!important;border:0!important;box-shadow:none!important;padding:18px;margin-bottom:14px;overflow-wrap:anywhere}
+.conquista .cq-per{color:var(--suave,#9db8aa);font-size:.85em;letter-spacing:.04em;text-transform:uppercase;margin:0 0 12px;line-height:1.5;overflow-wrap:anywhere}
 .conquista .cq-medalha{border-radius:22px;padding:18px;display:flex;gap:16px;align-items:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .conquista .cq-ouro{background:rgba(212,175,55,.16);border:2px solid rgba(212,175,55,.75);box-shadow:0 14px 34px rgba(120,90,0,.28)}
 .conquista .cq-prata{background:rgba(192,192,192,.14);border:2px solid rgba(192,192,192,.70);box-shadow:0 14px 34px rgba(80,85,90,.25)}
@@ -432,7 +432,7 @@ html[data-theme=light] .sn label{background:#edf4ef;box-shadow:8px 8px 18px #b9c
 html[data-theme=light] .conquista .cq-ouro{background:rgba(212,175,55,.20)}html[data-theme=light] .conquista .cq-ouro .cq-titulo{color:#8a6d00}
 html[data-theme=light] .conquista .cq-prata{background:rgba(160,165,170,.16)}html[data-theme=light] .conquista .cq-prata .cq-titulo{color:#4d5156}
 html[data-theme=light] .conquista .cq-bronze{background:rgba(205,127,50,.18)}html[data-theme=light] .conquista .cq-bronze .cq-titulo{color:#8c5a1f}
-html[data-theme=light] .conquista .cq-at{background:rgba(14,159,102,.07);border-color:rgba(14,120,80,.25)}
+html[data-theme=light] .conquista .cq-at{background:rgba(14,159,102,.07);border-color:rgba(14,120,80,.25)}html[data-theme=light] .conquista .cq-per{color:#4c6a5c}
 html[data-theme=light] .conquista .cq-at h3{color:#8a6d00}
 @media(max-width:640px){.conquista .cq-pos{width:54px;height:54px}.conquista .cq-titulo{font-size:1.25em}}
 
