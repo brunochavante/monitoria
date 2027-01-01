@@ -1107,9 +1107,18 @@ document.addEventListener('submit', async e => {
   } catch (err) { if(e.target.id==='login') window.__senhaCai&&__senhaCai($('#ls'),b); msg(err.message, true); }
   finally { if (b && b.isConnected) { b.disabled = false; b.textContent = t0; } }
 });
+let esperaBusca;
 document.addEventListener('input', e => {
   if (e.target.form && e.target.form.id === 'fm') atualizaForm();
-  if (e.target.id === 'tb-q') { S.tb.q = e.target.value; S.tb.p = 0; desenhaTabela(); }
+  if (e.target.id === 'tb-q') {
+    S.tb.q = e.target.value; S.tb.p = 0;
+    clearTimeout(esperaBusca);
+    if (!e.target.value) desenhaTabela();              // limpar age na hora
+    else esperaBusca = setTimeout(desenhaTabela, 300); // espera parar de digitar
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.target.id === 'tb-q' && e.key === 'Enter') { clearTimeout(esperaBusca); desenhaTabela(); }
 });
 document.addEventListener('change', e => {
   if (e.target.name === 'loja' && e.target.form && e.target.form.id === 'fm') {
