@@ -73,7 +73,7 @@ th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--cz)}
  table.stk,table.stk tbody{display:block;width:100%;min-width:0;max-width:100%}
  .tw:has(>table.stk){overflow-x:visible;-webkit-mask-image:none;mask-image:none;min-width:0;max-width:100%}
  table.stk tr:has(th){display:none}
- table.stk tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 16px;border:1px solid var(--bd);margin-bottom:16px;padding:18px;background:#fbfdfb;border-radius:22px;overflow-wrap:anywhere;box-sizing:border-box;width:100%;min-width:0;max-width:100%}
+ table.stk tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 16px;border:1px solid var(--bd);margin-bottom:16px;padding:18px;background:#fbfdfb;border-radius:9px;overflow-wrap:anywhere;box-sizing:border-box;width:100%;min-width:0;max-width:100%}
  table.stk td{display:block;border:0;padding:0;text-align:left;min-width:0;max-width:100%;font-size:14px;overflow-wrap:anywhere;white-space:normal}
  table.stk td:before{content:attr(data-l);display:block;font-size:11px;font-weight:600;color:var(--sd)}
  table.stk td[data-l=Atendente],table.stk td[data-l=Loja]{grid-column:1/-1;order:-1;font-weight:800;color:var(--vd);font-size:17px}
@@ -162,13 +162,13 @@ header nav button.on{background:linear-gradient(135deg,#19c37d,#0e9f66);backgrou
 header .ac button{border-color:var(--bd);color:var(--tx)}
 section{background:var(--b);border:1px solid var(--bd);border-radius:18px;box-shadow:0 2px 4px rgba(0,0,0,.18),0 12px 28px rgba(2,24,15,.32),0 28px 56px rgba(2,24,15,.22)}
 h2,h3{color:var(--tx)} h3{color:var(--vd)}
-input,select,textarea{background:rgba(255,255,255,.05);border-color:var(--bd);border-radius:12px;color-scheme:dark}
+input,select,textarea{background:rgba(255,255,255,.05);border-color:var(--bd);border-radius:9px;color-scheme:dark}
 select option{background:#06231a}
 .btn{background:linear-gradient(135deg,#19c37d,#0e9f66);background:linear-gradient(135deg in oklch,#19c37d,#0e9f66);color:#04120c;border-radius:999px;font-weight:700}
 .btn.sec{background:rgba(255,255,255,.05);color:var(--tx);border:1px solid var(--bd)}
 .prog,.bar{background:rgba(255,255,255,.08);border:0;border-radius:999px;overflow:hidden}
 .prog>div,.bar>div{background:linear-gradient(90deg,#0e9f66,#8ff5c8);border-radius:999px}
-.k div{background:var(--b);border:1px solid var(--bd);border-left:1px solid var(--bd);border-radius:18px;color:var(--sd);box-shadow:0 2px 4px rgba(0,0,0,.18),0 12px 28px rgba(2,24,15,.32),0 28px 56px rgba(2,24,15,.22)}
+.k div{background:var(--b);border:1px solid var(--bd);border-left:1px solid var(--bd);border-radius:9px;color:var(--sd);box-shadow:0 2px 4px rgba(0,0,0,.18),0 12px 28px rgba(2,24,15,.32),0 28px 56px rgba(2,24,15,.22)}
 .k b{color:#fff;font-weight:600}
 .sn label{border-color:var(--bd);border-radius:999px}
 .sn label:has(input:checked){background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.02) 45%),linear-gradient(135deg,#19c37d,#0e9f66);color:#04120c;border:1px solid rgba(255,255,255,.14)}
@@ -204,7 +204,7 @@ html[data-theme=light] #temaBtn{background:rgba(255,255,255,.85);color:#0b2a1e;b
 
 /* Contraste: fundo claro nunca com fonte clara (correção 31/12/2026) */
 .crit{background:linear-gradient(135deg,#19c37d,#0e9f66);background:linear-gradient(135deg in oklch,#19c37d,#0e9f66);color:#04120c;border-radius:999px;padding:2px 8px}
-details.ct-loja,table.stk tr{position:relative;z-index:1;isolation:isolate;background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.03) 45%,rgba(0,0,0,.10)),#143527;color:var(--tx);border:1px solid rgba(255,255,255,.20);border-radius:22px;box-shadow:16px 16px 34px #030d07,-16px -16px 34px #1d4a36,inset 0 1px 0 rgba(255,255,255,.32)}
+details.ct-loja,table.stk tr{position:relative;z-index:1;isolation:isolate;background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.03) 45%,rgba(0,0,0,.10)),#143527;color:var(--tx);border:1px solid rgba(255,255,255,.20);border-radius:9px;box-shadow:16px 16px 34px #030d07,-16px -16px 34px #1d4a36,inset 0 1px 0 rgba(255,255,255,.32)}
 .av{color:#3d2f00}
 html[data-theme=light] details.ct-loja,html[data-theme=light] table.stk tr{background:#edf4ef;color:#0b2a1e;border-color:rgba(14,159,102,.35);box-shadow:12px 12px 26px #b9cfbe,-12px -12px 26px #ffffff}
 html[data-theme=light] .crit{color:#fff}
