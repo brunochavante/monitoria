@@ -388,6 +388,30 @@ html[data-theme=light] #temaBtn .bolinha{left:33px;background:linear-gradient(14
 .pag-info{flex:1;text-align:center;font-weight:600;line-height:1.25}
 .pag-info small{display:block;font-weight:400;opacity:.75;font-size:.82em}
 @media(max-width:640px){.pag{flex-wrap:nowrap;justify-content:space-between}.pag .btn{min-width:92px;padding:12px 14px}}
+
+/* ===== Teste neumorfismo (video de Bruno, 01/01/2027): relevo esculpido, menu superior e chave de tema preservados ===== */
+body{background:radial-gradient(900px 460px at 78% -12%,rgba(25,195,125,.16),transparent 60%),#0b1711}
+header{background:#0b1711;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:0;box-shadow:0 10px 24px rgba(5,10,7,.55)}
+header nav.navvidro{background:#0b1711;border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 5px 5px 12px #050a07,inset -5px -5px 12px #17281e}
+.navwrap .orb{box-shadow:6px 6px 14px #050a07,-4px -4px 10px #1b2f23,0 10px 24px rgba(0,160,135,.35)}
+main section,.card,form.lg,dialog{background:#0e1c14;border-color:transparent;box-shadow:9px 9px 20px #050a07,-9px -9px 20px #16261c!important}
+main .k>div{box-shadow:8px 8px 18px #050a07,-8px -8px 18px #16261c!important}
+input,select,textarea{background:#0b1711;border-color:transparent;box-shadow:inset 4px 4px 9px #050a07,inset -4px -4px 9px #17281e}
+header .ac button,main .btn,main button.btn,main .btn.sec{box-shadow:6px 6px 14px #050a07,-5px -5px 12px #17281e}
+header .ac button:active,main .btn:active{box-shadow:inset 4px 4px 9px rgba(4,40,26,.45),inset -4px -4px 9px rgba(255,255,255,.18)}
+.prog,.bar{box-shadow:inset 3px 3px 7px #050a07,inset -3px -3px 7px #17281e}
+.sn label{box-shadow:5px 5px 12px #050a07,-5px -5px 12px #16261c}
+html[data-theme=light] body{background:radial-gradient(900px 460px at 78% -12%,rgba(25,195,125,.18),transparent 60%),#e7f0ea}
+html[data-theme=light] header{background:#e7f0ea;box-shadow:0 10px 24px rgba(120,150,130,.35)}
+html[data-theme=light] header nav.navvidro{background:#e7f0ea;border-color:transparent;box-shadow:inset 5px 5px 12px #c2d3c6,inset -5px -5px 12px #ffffff}
+html[data-theme=light] .navwrap .orb{box-shadow:6px 6px 14px #b7cbbd,-4px -4px 10px #ffffff,0 10px 24px rgba(0,160,135,.30)}
+html[data-theme=light] main section,html[data-theme=light] .card,html[data-theme=light] form.lg,html[data-theme=light] dialog{background:#eaf2ec;border-color:transparent;box-shadow:9px 9px 20px #c2d3c6,-9px -9px 20px #ffffff!important}
+html[data-theme=light] main .k>div{box-shadow:8px 8px 18px #c2d3c6,-8px -8px 18px #ffffff!important}
+html[data-theme=light] input,html[data-theme=light] select,html[data-theme=light] textarea{background:#e7f0ea;border-color:transparent;box-shadow:inset 4px 4px 9px #c2d3c6,inset -4px -4px 9px #ffffff}
+html[data-theme=light] header .ac button,html[data-theme=light] main .btn,html[data-theme=light] main .btn.sec{box-shadow:6px 6px 14px #c2d3c6,-5px -5px 12px #ffffff}
+html[data-theme=light] .prog,html[data-theme=light] .bar{box-shadow:inset 3px 3px 7px #c2d3c6,inset -3px -3px 7px #ffffff}
+html[data-theme=light] .sn label{box-shadow:5px 5px 12px #c2d3c6,-5px -5px 12px #ffffff}
+@media print{header,main section,.card,form.lg{box-shadow:none!important}}
 </style>
 </head>
 <body>
