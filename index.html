@@ -340,6 +340,27 @@ html[data-theme=light] #temaBtn .bolinha{left:3px}
   header .ac{justify-content:flex-start;margin-left:0}
 }
 @media print{#temaBtn,.navwrap{display:none!important}}
+
+/* Correcao pela foto de Bruno (31/12/2026): botoes organizados, barra menor e dentro da tela, recorte no centro da bola */
+header .topo{position:relative}
+header .br{max-width:calc(100% - 80px)}
+header .ac{padding-right:78px}
+header .topo #temaBtn{position:absolute;top:2px;right:0}
+.navwrap{width:100%;margin:30px auto 6px}
+header nav.navvidro{width:100%;margin:0;height:62px;padding:0 18px;-webkit-mask-image:radial-gradient(circle 29px at var(--x) 0,transparent 28px,#000 29px);mask-image:radial-gradient(circle 29px at var(--x) 0,transparent 28px,#000 29px)}
+.navwrap .orb{top:-22px;width:44px;height:44px;margin-left:-22px}
+.navwrap .orb svg{width:20px;height:20px}
+header nav.navvidro button{min-width:0;font-size:11px;padding-top:9px;gap:3px}
+header nav.navvidro button svg{width:18px;height:18px}
+header nav.navvidro button span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+main .k>div:first-child{background:linear-gradient(145deg,#35c9ae,#078a76 60%,#046c5f);border-color:transparent;color:#eafff6}
+main .k>div:first-child b,main .k>div:first-child small,main .k>div:first-child span{color:#fff}
+@media(max-width:640px){
+  header .ac{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;padding-right:0;margin-top:10px}
+  header .ac button{width:100%;min-height:42px;padding:8px 6px}
+  header nav.navvidro{height:60px;padding:0 10px}
+  header nav.navvidro button{font-size:10.5px}
+}
 </style>
 </head>
 <body>
@@ -592,7 +613,7 @@ function render() {
     <div class="navwrap"><span class="orb" aria-hidden="true">${navIcone(v)}</span><nav class="navvidro" style="--n:${itens.length}" aria-label="Menu principal">${itens.map(([k, t]) => `<button data-v="${k}" class="${k === v ? 'on' : ''}"${k === v ? ' aria-current="page"' : ''}>${navIcone(k)}<span>${t}</span></button>`).join('')}</nav></div>
 </header><main>${corpo}</main>`;
   if (window.__posicionaTema) window.__posicionaTema();
-  posicionaOrb();
+  requestAnimationFrame(() => requestAnimationFrame(posicionaOrb));
   if (v === 'nova') atualizaForm();
 }
 
@@ -1712,8 +1733,8 @@ const Rank = (() => {
   rotulo();
   // No cabecalho, junto das acoes; na tela de login, fixo no canto superior
   window.__posicionaTema=function(){
-    var ac=document.querySelector('header .ac');
-    if(ac){ b.classList.remove('solto'); ac.append(b); }
+    var topo=document.querySelector('header .topo');
+    if(topo){ b.classList.remove('solto'); topo.append(b); }
     else { b.classList.add('solto'); document.body.append(b); }
   };
   window.__posicionaTema();
