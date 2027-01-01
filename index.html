@@ -421,6 +421,7 @@ html[data-theme=light] .sn label{box-shadow:5px 5px 12px #c2d3c6,-5px -5px 12px 
 .conquista .cq-prata{background:rgba(192,192,192,.14);border:2px solid rgba(192,192,192,.70);box-shadow:0 14px 34px rgba(80,85,90,.25)}
 .conquista .cq-bronze{background:rgba(205,127,50,.15);border:2px solid rgba(205,127,50,.72);box-shadow:0 14px 34px rgba(120,70,20,.28)}
 .conquista .cq-pos{flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:1.5em;font-weight:800;color:#1b1b1b}
+.conquista .cq-trofeu{flex:none;width:72px;text-align:center}.conquista .cq-trofeu svg{width:64px;height:64px;display:block;margin:0 auto;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35))}.conquista .cq-trofeu b{display:inline-block;margin-top:2px;padding:1px 12px;border-radius:999px;color:#1b1b1b;font-size:.95em}
 .conquista .cq-ouro .cq-pos{background:#D4AF37}.conquista .cq-prata .cq-pos{background:#C0C0C0}.conquista .cq-bronze .cq-pos{background:#CD7F32}
 .conquista .cq-titulo{font-size:1.45em;font-weight:800;line-height:1.15;margin:0}
 .conquista .cq-ouro .cq-titulo{color:#e8c95a}.conquista .cq-prata .cq-titulo{color:#d7dbde}.conquista .cq-bronze .cq-titulo{color:#e0a266}
@@ -887,6 +888,8 @@ window.addEventListener('afterprint', () => { if (S.tb.todos) { S.tb.todos = fal
 /*INICIO-CONQUISTA*/
 // Conquista oficial no Panorama do lider: so a propria loja, no padrao do card (01/01/2027).
 const MEDALHAS = { 1: ['ouro', 'OURO'], 2: ['prata', 'PRATA'], 3: ['bronze', 'BRONZE'] };
+const CORES_TROFEU = { 1: ['#f3d267', '#D4AF37', '#8a6d00'], 2: ['#e8ecee', '#C0C0C0', '#6b7178'], 3: ['#eda76a', '#CD7F32', '#8c5a1f'] };
+const trofeuSVG = pos => { const [claro, base, escuro] = CORES_TROFEU[pos]; return `<svg viewBox="0 0 64 64" role="img" aria-label="Troféu ${MEDALHAS[pos][1].toLowerCase()}"><path d="M18 6h28v10c0 10-6 17-14 17S18 26 18 16z" fill="${base}" stroke="${escuro}" stroke-width="2"/><path d="M18 10H8c0 10 5 16 12 17M46 10h10c0 10-5 16-12 17" fill="none" stroke="${base}" stroke-width="5" stroke-linecap="round"/><path d="M23 9h6v20c-4-2-6-6-6-12z" fill="${claro}" opacity=".8"/><path d="M29 33h6v8h-6z" fill="${escuro}"/><path d="M22 41h20l3 9H19z" fill="${base}" stroke="${escuro}" stroke-width="2"/><rect x="16" y="50" width="32" height="6" rx="2" fill="${escuro}"/><path d="M32 13l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z" fill="${escuro}"/></svg>`; };
 function oficialAtual(lista) {
   const arr = (Array.isArray(lista) ? lista : []).map(x => {
     if (!x) return null;
@@ -910,7 +913,7 @@ function conquistaHTML(snap, loja) {
   if (!linha && !blocos.length) return '';
   const compartilhado = linha && (linha.empate || rows.filter(l => l.pos === linha.pos).length > 1);
   const ev = linha && linha.evo != null ? `  ${linha.evo > 0.005 ? '▲' : linha.evo < -0.005 ? '▼' : '='} ${f1(Math.abs(linha.evo))}` : '';
-  const medalha = linha ? `<div class="cq-medalha cq-${MEDALHAS[linha.pos][0]}"><div class="cq-pos" aria-hidden="true">${linha.pos}º</div><div>
+  const medalha = linha ? `<div class="cq-medalha cq-${MEDALHAS[linha.pos][0]}"><div class="cq-trofeu">${trofeuSVG(linha.pos)}<b style="background:${CORES_TROFEU[linha.pos][1]}">${linha.pos}º</b></div><div>
     <p class="cq-titulo">${esc(String(linha.loja).toUpperCase())} É ${MEDALHAS[linha.pos][1]}!</p>
     <p class="cq-nota">Nota ajustada ${f1(linha.aj)}</p>
     <p class="cq-det">${linha.n} monitorias · ${f1(linha.pctZ)}% zeradas${ev}</p>
@@ -1766,7 +1769,22 @@ const Rank = (() => {
       T((i === 0 && mens ? 'LOJA CAMPEÃ · ' : '') + l.loja, tx0, y + 55 * k, 42 * k, 700, '#12261d', 'left', 770);
       T('Nota ajustada ' + f1(l.aj), tx0, y + 104 * k, 38 * k, 700, tc, 'left', 770);
       const ev = l.evo == null ? '' : (l.evo > 0.005 ? '  ▲ ' : l.evo < -0.005 ? '  ▼ ' : '  = ') + f1(Math.abs(l.evo));
-      T(`${l.n} monitorias · ${f1(l.pctZ)}% zeradas${ev}`, tx0, y + 142 * k, 27 * k, 400, '#5a6e64', 'left', 770);
+      T(`${l.n} monitorias · ${f1(l.pctZ)}% zeradas${ev}`, tx0, y + 142 * k, 27 * k, 400, '#5a6e64', 'left', 620);
+      { // troféu na cor da classificação
+        const cx = 930, cy0 = y + alt / 2, sc = i === 0 ? 1.15 : 0.95, esc2 = ['#8a6d00', '#6b7178', '#8c5a1f'][Math.min(l.pos, 3) - 1];
+        x.save(); x.translate(cx, cy0); x.scale(sc, sc);
+        x.strokeStyle = c; x.lineWidth = 7; x.lineCap = 'round';
+        x.beginPath(); x.moveTo(-24, -34); x.quadraticCurveTo(-52, -30, -44, -6); x.quadraticCurveTo(-38, 10, -20, 12); x.stroke();
+        x.beginPath(); x.moveTo(24, -34); x.quadraticCurveTo(52, -30, 44, -6); x.quadraticCurveTo(38, 10, 20, 12); x.stroke();
+        x.fillStyle = c; x.strokeStyle = esc2; x.lineWidth = 3;
+        x.beginPath(); x.moveTo(-26, -42); x.lineTo(26, -42); x.lineTo(26, -24); x.quadraticCurveTo(26, 4, 0, 8); x.quadraticCurveTo(-26, 4, -26, -24); x.closePath(); x.fill(); x.stroke();
+        x.fillStyle = 'rgba(255,255,255,.45)'; x.fillRect(-19, -38, 9, 34);
+        x.fillStyle = esc2; x.fillRect(-5, 8, 10, 12);
+        x.fillStyle = c; x.beginPath(); x.moveTo(-16, 20); x.lineTo(16, 20); x.lineTo(21, 34); x.lineTo(-21, 34); x.closePath(); x.fill(); x.stroke();
+        x.fillStyle = esc2; x.beginPath(); x.roundRect ? x.roundRect(-25, 34, 50, 9, 3) : x.rect(-25, 34, 50, 9); x.fill();
+        estrela(x, 0, -20, 13);
+        x.restore();
+      }
       y += alt + 16;
     });
     y += 12;
