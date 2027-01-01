@@ -9,7 +9,7 @@
 :root{--vd:#003F2A;--v:#00A443;--b:#fff;--cz:#eef2ef;--bd:#cfd9d3;--tx:#12261d;--er:#b3261e;--sd:#5a6e64}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tx);background:var(--cz);overflow-wrap:break-word}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tx);background:var(--cz);overflow-wrap:break-word;overflow-x:clip}
 /* cabeçalho: marca | abas | ações (desktop em uma linha; no celular, abas rolam em uma segunda linha) */
 header{background:var(--vd);color:var(--b);display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px;padding:10px max(16px,calc((100vw - 1060px)/2 + 16px)) 0 max(16px,calc((100vw - 1060px)/2 + 16px));padding-top:max(10px,env(safe-area-inset-top))}
 header .br{display:flex;flex-direction:column;min-width:0;padding-bottom:6px}
@@ -71,11 +71,11 @@ th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--cz)}
 .leg a{color:var(--vd)}
 /* tabelas "empilhadas" em cartões no celular */
 @media(max-width:700px){
- table.stk,table.stk tbody{display:block;width:100%}
- .tw:has(>table.stk){overflow-x:visible;-webkit-mask-image:none;mask-image:none}
+ table.stk,table.stk tbody{display:block;width:100%;min-width:0;max-width:100%}
+ .tw:has(>table.stk){overflow-x:visible;-webkit-mask-image:none;mask-image:none;min-width:0;max-width:100%}
  table.stk tr:has(th){display:none}
- table.stk tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 16px;border:1px solid var(--bd);margin-bottom:16px;padding:18px;background:#fbfdfb;border-radius:22px;overflow-wrap:anywhere;box-sizing:border-box;max-width:100%}
- table.stk td{display:block;border:0;padding:0;text-align:left;min-width:0;font-size:14px;overflow-wrap:anywhere}
+ table.stk tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 16px;border:1px solid var(--bd);margin-bottom:16px;padding:18px;background:#fbfdfb;border-radius:22px;overflow-wrap:anywhere;box-sizing:border-box;width:100%;min-width:0;max-width:100%}
+ table.stk td{display:block;border:0;padding:0;text-align:left;min-width:0;max-width:100%;font-size:14px;overflow-wrap:anywhere;white-space:normal}
  table.stk td:before{content:attr(data-l);display:block;font-size:11px;font-weight:600;color:var(--sd)}
  table.stk td[data-l=Atendente],table.stk td[data-l=Loja]{grid-column:1/-1;order:-1;font-weight:800;color:var(--vd);font-size:17px}
  table.stk td[data-l=Atendente]:before,table.stk td[data-l=Loja]:before{display:none}
@@ -99,6 +99,8 @@ th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--cz)}
  ol.it li{flex-direction:column;align-items:stretch;gap:8px}
  .sn{width:100%}.sn label{flex:1}
  form .btn{width:100%}
+ .k{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .k>div{min-width:0;overflow-wrap:anywhere}
  .k b{font-size:22px}
  .hm th:first-child,.hm td:first-child{min-width:120px;max-width:150px}
  .hm{font-size:12px}
@@ -267,7 +269,7 @@ main section,.card,.k,form.lg,dialog{box-shadow:0 1px 2px rgba(4,40,26,.05),0 6p
 th,td{overflow-wrap:normal;word-break:normal;white-space:nowrap}
 td a{overflow-wrap:anywhere;word-break:break-word}
 table{min-width:640px}
-.rolagem,main section{overflow-x:auto}
+.rolagem{overflow-x:auto}main section{overflow-x:clip;min-width:0;max-width:100%}
 button{white-space:normal;overflow-wrap:anywhere;max-width:100%;box-sizing:border-box}button{min-width:0}
 .linhaC button{flex:none}
 
@@ -424,14 +426,14 @@ html[data-theme=light] .sn label{background:linear-gradient(145deg,rgba(255,255,
 .conquista .cq-pos{flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:1.5em;font-weight:800;color:#1b1b1b}
 .conquista .cq-trofeu{flex:none;width:88px;text-align:center}.conquista .cq-trofeu svg{width:84px;height:84px;display:block;margin:0 auto;filter:none}.conquista .cq-trofeu b{display:inline-block;margin-top:2px;padding:1px 12px;border-radius:999px;color:#1b1b1b;font-size:.95em}
 .conquista .cq-ouro .cq-pos{background:#D4AF37}.conquista .cq-prata .cq-pos{background:#C0C0C0}.conquista .cq-bronze .cq-pos{background:#CD7F32}
-.conquista .cq-titulo{font-size:1.45em;font-weight:800;line-height:1.15;margin:0}
+.conquista .cq-titulo{font-size:1.45em;font-weight:800;line-height:1.15;margin:0;overflow-wrap:anywhere}
 .conquista .cq-ouro .cq-titulo{color:#5c4700}.conquista .cq-prata .cq-titulo{color:#33383d}.conquista .cq-bronze .cq-titulo{color:#5f3a12}
 .conquista .cq-nota{font-weight:800;margin:4px 0 0;color:#241a00}.conquista .cq-det{color:rgba(36,26,0,.78);margin:2px 0 0;font-weight:600}
-.conquista .cq-comp{display:inline-block;margin-top:8px;padding:3px 12px;border-radius:999px;border:1px solid currentColor;font-size:.82em;font-weight:700}
+.conquista .cq-comp{display:inline-block;width:max-content;max-width:100%;white-space:nowrap;margin-top:8px;padding:3px 12px;border-radius:999px;border:1px solid currentColor;font-size:.82em;font-weight:700}
 .conquista .cq-at{margin-top:12px;border-radius:20px;padding:16px 18px;background:linear-gradient(145deg,rgba(255,255,255,.55),rgba(255,255,255,.08) 45%),linear-gradient(135deg,#fff6d6,#f3d267);border:2px solid #b8912a;color:#241a00;box-shadow:inset 0 1px 0 rgba(255,255,255,.75)}
 .conquista .cq-at h3{margin:0 0 6px;color:#5c4700}.conquista .cq-at p{margin:2px 0}
 html[data-theme=light] .conquista .cq-per{color:#4c6a5c}
-@media(max-width:640px){.conquista .cq-pos{width:54px;height:54px}.conquista .cq-titulo{font-size:1.25em}}
+@media(max-width:640px){.conquista{padding:12px}.conquista .cq-pos{width:54px;height:54px}.conquista .cq-titulo{font-size:1.25em}.conquista .cq-medalha{gap:10px;padding:14px;min-width:0;max-width:100%}.conquista .cq-trofeu{width:64px}.conquista .cq-trofeu svg{width:64px;height:64px}.conquista .cq-comp{font-size:.78em;padding:3px 10px}}
 
 /* Aviso legivel nos dois temas (01/01/2027): escuro com letra clara, claro com letra escura */
 html:not([data-theme=light]) .av{color:#ffe9a8!important}
