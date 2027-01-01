@@ -412,6 +412,28 @@ html[data-theme=light] header .ac button,html[data-theme=light] main .btn,html[d
 html[data-theme=light] .prog,html[data-theme=light] .bar{background:#d3e2d6;box-shadow:inset 4px 4px 9px #aebfae,inset -4px -4px 9px #f2f8f3}
 html[data-theme=light] .sn label{box-shadow:5px 5px 12px #c2d3c6,-5px -5px 12px #ffffff}
 @media print{header,main section,.card,form.lg{box-shadow:none!important}}
+
+/* Conquista oficial do lider (01/01/2027): objeto transparente no padrao do card, sem fundo branco */
+.conquista{background:transparent!important;border:0!important;box-shadow:none!important;padding:4px 2px 10px;margin-bottom:6px}
+.conquista .cq-per{color:var(--suave,#9db8aa);font-size:.85em;letter-spacing:.04em;text-transform:uppercase;margin:0 0 10px}
+.conquista .cq-medalha{border-radius:22px;padding:18px;display:flex;gap:16px;align-items:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.conquista .cq-ouro{background:rgba(212,175,55,.16);border:2px solid rgba(212,175,55,.75);box-shadow:0 14px 34px rgba(120,90,0,.28)}
+.conquista .cq-prata{background:rgba(192,192,192,.14);border:2px solid rgba(192,192,192,.70);box-shadow:0 14px 34px rgba(80,85,90,.25)}
+.conquista .cq-bronze{background:rgba(205,127,50,.15);border:2px solid rgba(205,127,50,.72);box-shadow:0 14px 34px rgba(120,70,20,.28)}
+.conquista .cq-pos{flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:1.5em;font-weight:800;color:#1b1b1b}
+.conquista .cq-ouro .cq-pos{background:#D4AF37}.conquista .cq-prata .cq-pos{background:#C0C0C0}.conquista .cq-bronze .cq-pos{background:#CD7F32}
+.conquista .cq-titulo{font-size:1.45em;font-weight:800;line-height:1.15;margin:0}
+.conquista .cq-ouro .cq-titulo{color:#e8c95a}.conquista .cq-prata .cq-titulo{color:#d7dbde}.conquista .cq-bronze .cq-titulo{color:#e0a266}
+.conquista .cq-nota{font-weight:700;margin:4px 0 0}.conquista .cq-det{color:var(--suave,#9db8aa);margin:2px 0 0}
+.conquista .cq-comp{display:inline-block;margin-top:8px;padding:3px 12px;border-radius:999px;border:1px solid currentColor;font-size:.82em;font-weight:700}
+.conquista .cq-at{margin-top:12px;border-radius:20px;padding:16px 18px;background:rgba(143,245,200,.07);border:1px solid rgba(143,245,200,.22);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.conquista .cq-at h3{margin:0 0 6px;color:#e8c95a}.conquista .cq-at p{margin:2px 0}
+html[data-theme=light] .conquista .cq-ouro{background:rgba(212,175,55,.20)}html[data-theme=light] .conquista .cq-ouro .cq-titulo{color:#8a6d00}
+html[data-theme=light] .conquista .cq-prata{background:rgba(160,165,170,.16)}html[data-theme=light] .conquista .cq-prata .cq-titulo{color:#4d5156}
+html[data-theme=light] .conquista .cq-bronze{background:rgba(205,127,50,.18)}html[data-theme=light] .conquista .cq-bronze .cq-titulo{color:#8c5a1f}
+html[data-theme=light] .conquista .cq-at{background:rgba(14,159,102,.07);border-color:rgba(14,120,80,.25)}
+html[data-theme=light] .conquista .cq-at h3{color:#8a6d00}
+@media(max-width:640px){.conquista .cq-pos{width:54px;height:54px}.conquista .cq-titulo{font-size:1.25em}}
 </style>
 </head>
 <body>
@@ -622,7 +644,7 @@ async function carregar() {
   S.user = { ...r.user, perfil: String(r.user?.perfil ?? '').trim().toLowerCase() };
   if (!['lider', 'qualidade', 'admin'].includes(S.user.perfil)) { S.user = null; throw new Error('Perfil de usuário inválido. Procure o administrador.'); }
   if (!souQualidade()) descartaImagensCom();   // outros perfis nunca carregam o conteúdo da Comunicação
-  S.db = { usuarios: r.usuarios || [], atendentes: r.atendentes || [], monitorias: registros(r) };
+  S.db = { usuarios: r.usuarios || [], atendentes: r.atendentes || [], monitorias: registros(r), ranking_oficial: r.ranking_oficial };
   S.ant = ant;
 }
 const fl0 = () => { const [de, ate] = periodoPreset('mes'); return { loja: '', atendente: '', perfil: '', modalidade: '', servico: '', de, ate }; };
@@ -861,6 +883,43 @@ function imprimir() {
 }
 window.addEventListener('afterprint', () => { if (S.tb.todos) { S.tb.todos = false; desenhaTabela(); } });
 
+
+/*INICIO-CONQUISTA*/
+// Conquista oficial no Panorama do lider: so a propria loja, no padrao do card (01/01/2027).
+const MEDALHAS = { 1: ['ouro', 'OURO'], 2: ['prata', 'PRATA'], 3: ['bronze', 'BRONZE'] };
+function oficialAtual(lista) {
+  const arr = (Array.isArray(lista) ? lista : []).map(x => {
+    if (!x) return null;
+    if (typeof x.dados === 'string') { try { return JSON.parse(x.dados); } catch { return null; } }
+    return x.dados && typeof x.dados === 'object' ? x.dados : x;
+  }).filter(x => x && x.fechado && Array.isArray(x.per));
+  return arr.sort((a, b) => String(b.em || '').localeCompare(String(a.em || '')) || (+b.rev || 0) - (+a.rev || 0))[0] || null;
+}
+function conquistaHTML(snap, loja) {
+  if (!snap || !loja) return '';
+  const f1 = v => (+v).toFixed(1).replace('.', ',');
+  const mesma = l => normTxt(l) === normTxt(loja);
+  const rows = snap.lojas?.rows || [], A = snap.atend || {};
+  const linha = rows.find(l => mesma(l.loja) && l.pos <= 3);
+  const mens = snap.tipo === 'MES' || snap.mod === 'MENSAL', livre = snap.tipo === 'LIVRE';
+  const suf = mens ? ' do mês' : livre ? ' do período' : '';
+  const blocos = [['Atendente Excelência' + suf, A.excelencia, l => `${l.nome} · ${l.loja}`],
+    ['Destaque Individual' + suf, A.destaque, l => `${l.nome} · ${f1(l.aj)}`],
+    ['Maior Evolução' + suf, A.evolucao, l => `${l.nome} · +${f1(l.evo)} pts`]]
+    .map(([t, lista, fm]) => [t, (lista || []).filter(l => mesma(l.loja)), fm]).filter(([, lista]) => lista.length);
+  if (!linha && !blocos.length) return '';
+  const compartilhado = linha && (linha.empate || rows.filter(l => l.pos === linha.pos).length > 1);
+  const ev = linha && linha.evo != null ? `  ${linha.evo > 0.005 ? '▲' : linha.evo < -0.005 ? '▼' : '='} ${f1(Math.abs(linha.evo))}` : '';
+  const medalha = linha ? `<div class="cq-medalha cq-${MEDALHAS[linha.pos][0]}"><div class="cq-pos" aria-hidden="true">${linha.pos}º</div><div>
+    <p class="cq-titulo">${esc(String(linha.loja).toUpperCase())} É ${MEDALHAS[linha.pos][1]}!</p>
+    <p class="cq-nota">Nota ajustada ${f1(linha.aj)}</p>
+    <p class="cq-det">${linha.n} monitorias · ${f1(linha.pctZ)}% zeradas${ev}</p>
+    ${compartilhado ? '<span class="cq-comp">Pódio compartilhado</span>' : ''}</div></div>` : '';
+  const ats = blocos.map(([t, lista, fm]) => `<div class="cq-at"><h3>★ ${esc(t)} — Parabéns!</h3>${lista.map(l => `<p>${esc(fm(l))}</p>`).join('')}</div>`).join('');
+  return `<section class="conquista" aria-label="Conquista oficial da loja"><p class="cq-per">Campeões da Qualidade · ${mens ? 'Resultado do mês' : livre ? 'Resultado do período' : 'Resultado semanal'} · ${dataBRtxt(snap.per[0])} a ${dataBRtxt(snap.per[1])}</p>${medalha}${ats}</section>`;
+}
+/*FIM-CONQUISTA*/
+
 function viewPainel() {
   const lider = S.user.perfil === 'lider';
   const { loja, atendente, servico, de, ate } = S.fl;
@@ -926,7 +985,7 @@ function viewPainel() {
   }).sort((x, y) => y.reinc - x.reinc || y.taxa - x.taxa || String(x.n).localeCompare(String(y.n)));
   const tabRec = rec.length ? `<div class="tw"><table class="hm"><tr><th>Atendente</th>${lider ? '' : '<th>Loja</th>'}<th>Monit.</th>${ITENS.map(i => `<th title="${esc(i[1])}">${i[3]}</th>`).join('')}<th title="Itens com 2 ou mais erros">Reincid.</th><th>% erro</th></tr>${rec.map(r => `<tr><td>${esc(r.n)}</td>${lider ? '' : `<td>${esc(r.l)}</td>`}<td>${r.tot}</td>${r.erros.map((e, i) => `<td class="${e >= 2 ? 'b' : ''}" title="${esc(ITENS[i][1])} — erros: ${e} de ${r.tot}" style="${e ? calor(e / r.tot * 100, '179,38,30') : ''}">${e}/${r.tot}</td>`).join('')}<td class="${r.reinc ? 'b' : ''}">${r.reinc}</td><td>${Math.round(r.taxa)}%</td></tr>`).join('')}</table></div><p class="leg">Cada célula mostra em quantas monitorias o atendente errou o item (erros/total). Em negrito: reincidência (2 ou mais erros no mesmo item). "Reincid." conta os itens reincidentes. Ordenado do mais para o menos recorrente.</p>` : '<p class="vz">Sem dados no período.</p>';
 
-  return `<section><h2>${lider ? 'Minha loja — ' + esc(S.user.loja) : 'Panorama'}</h2>
+  return `${lider ? conquistaHTML(oficialAtual(S.db.ranking_oficial), S.user.loja) : ''}<section><h2>${lider ? 'Minha loja — ' + esc(S.user.loja) : 'Panorama'}</h2>
     <div class="g flt">
       ${lider ? '' : `<label>Loja<select id="fl-loja"><option value="">Todas</option>${lojas.map(l => `<option ${l === loja ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`}
       <label>Atendente<select id="fl-at"><option value="">Todos</option>${nomes.map(n => `<option ${n === atendente ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
@@ -1600,7 +1659,7 @@ const Rank = (() => {
       $('#rk-out').innerHTML = saida(res); st.textContent = '';
     } catch (e) { st.textContent = e.message || 'Não foi possível calcular.'; }
   }
-  function fechar() {
+  async function fechar() {
     if (!res || res.fechado) return msg('Calcule um período antes de fechar.', true);
     const ant = fech.filter(f => (f.tipo || f.mod) === (res.tipo || res.mod) && f.per[0] === res.per[0] && f.per[1] === res.per[1]);
     const rev = ant.length ? Math.max(...ant.map(f => f.rev)) + 1 : 1;
@@ -1608,7 +1667,11 @@ const Rank = (() => {
     const snap = { ...res, fechado: true, rev, em: new Date().toISOString(), por: S.user.usuario };
     fech.push(snap);
     if (!LS.set('rk_fech', fech)) { fech.pop(); return msg('Não foi possível gravar neste navegador. Faça o backup e libere espaço.', true); }
-    res = snap; if (S.view === 'comunicacao') render(); msg('Período fechado (revisão ' + rev + ').');
+    res = snap; if (S.view === 'comunicacao') render();
+    if (Array.isArray(S.db.ranking_oficial)) {
+      try { await api('salvar', { aba: 'ranking_oficial', registro: { id: snap.tipo + '_' + snap.per[0] + '_' + snap.per[1] + '_r' + rev, tipo: snap.tipo || snap.mod, per_inicio: snap.per[0], per_fim: snap.per[1], rev, em: snap.em, por: snap.por, dados: JSON.stringify(snap) } }); msg('Período fechado e publicado para os líderes (revisão ' + rev + ').'); }
+      catch { msg('Período fechado neste aparelho (revisão ' + rev + '), mas o servidor não aceitou publicar para os líderes.', true); }
+    } else msg('Período fechado neste aparelho (revisão ' + rev + '). Para o líder ver a conquista, o código GS precisa da parte do ranking oficial.');
   }
   function metodo() {
     $('#rk-out').innerHTML = `<h3>Metodologia do Ranking</h3>${MET.map(([t, x]) => `<p><b>${esc(t)}</b><br>${esc(x)}</p>`).join('')}<div class="com-acoes"><button class="btn" data-rk="metodopdf">Exportar relatório (PDF)</button></div>`;
