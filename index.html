@@ -456,6 +456,11 @@ header nav.navvidro .distintivo{position:absolute;top:4px;right:calc(50% - 22px)
 header nav.navvidro button.saltou svg,header .orb.saltou svg{animation:salto-icone .3s ease}
 body:has(dialog[open]) header nav.navvidro,body:has(dialog[open]) header .orb{visibility:hidden}
 @media(prefers-reduced-motion:reduce){header nav.navvidro button.saltou svg,header .orb.saltou svg{animation:none}}
+
+/* Botão principal nunca some, nem desativado, nos dois temas */
+button.p,button.p:disabled,.btn,.btn:disabled{background:linear-gradient(135deg,#19c37d,#0e9f66)!important;color:#04120c!important;opacity:1}
+button.p:disabled,.btn:disabled{opacity:.78;cursor:wait}
+html[data-theme=light] button.p,html[data-theme=light] button.p:disabled,html[data-theme=light] .btn,html[data-theme=light] .btn:disabled{color:#fff!important}
 </style>
 </head>
 <body>
