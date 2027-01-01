@@ -475,7 +475,7 @@ function telaLogin() {
     <h1>Monitoria presencial</h1><p class="vz">Acesse com seu usuário e senha.</p>
     ${API_URL ? '' : '<div class="av">Servidor não configurado.</div>'}
     <label class="flutua"><span>Digite seu usuário</span><input id="lu" required autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" enterkeyhint="next"></label>
-    <label class="flutua"><span>Digite sua senha</span><input id="ls" type="password" required autocomplete="current-password" enterkeyhint="go"></label>
+    <label class="flutua"><span>Digite sua senha</span><input id="ls" type="password" required autocomplete="current-password" enterkeyhint="go"></label><label class="mostrar-senha"><input type="checkbox" onchange="document.getElementById('ls').type=this.checked?'text':'password'"> Mostrar senha</label>
     <button class="btn" style="width:100%">Entrar</button></form>`;
 }
 
@@ -1696,7 +1696,7 @@ if(typeof document!=='undefined')(function(){
 /* Olhinho para ver a senha digitada */
 if(typeof document!=='undefined')(function(){
   function porOlho(){
-    document.querySelectorAll('input[type=password]:not([data-olho])').forEach(i=>{
+    document.querySelectorAll('input[type=password]:not([data-olho]):not(.flutua input)').forEach(i=>{
       i.dataset.olho='1';
       const w=document.createElement('span'); w.className='campo-senha';
       i.parentNode.insertBefore(w,i); w.append(i);
