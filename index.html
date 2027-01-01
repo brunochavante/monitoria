@@ -380,6 +380,13 @@ header .ac button:hover,main .btn:hover:not(:disabled){background:linear-gradien
 #temaBtn .lua{right:8px}
 #temaBtn .bolinha{width:24px;height:24px;top:3px;left:33px}
 html[data-theme=light] #temaBtn .bolinha{left:3px}
+
+/* Rodapé de paginação alinhado (31/12/2026): Anterior, página e Próxima na mesma linha */
+.pag{flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:10px}
+.pag .btn{flex:none;width:auto;min-width:104px;padding:12px 18px}
+.pag-info{flex:1;text-align:center;font-weight:600;line-height:1.25}
+.pag-info small{display:block;font-weight:400;opacity:.75;font-size:.82em}
+@media(max-width:640px){.pag{flex-wrap:nowrap;justify-content:space-between}.pag .btn{min-width:92px;padding:12px 14px}}
 </style>
 </head>
 <body>
@@ -799,7 +806,7 @@ function tabelaHtml() {
   const vis = todos ? linhas : linhas.slice(pg * PAGINA, (pg + 1) * PAGINA);
   const cab = COLS.map(c => `<th aria-sort="${c[0] === o ? (d > 0 ? 'ascending' : 'descending') : 'none'}"><button class="ord" data-o="${c[0]}">${c[1]}${c[0] === o ? (d > 0 ? ' ▲' : ' ▼') : ''}</button></th>`).join('');
   return `<div class="tw"><table class="dt"><tr>${cab}</tr>${vis.map(x => `<tr>${COLS.map(c => `<td>${esc(exibe(c, x))}</td>`).join('')}</tr>`).join('')}</table></div>
-    ${todos ? '' : `<div class="pag"><button class="btn sec" data-pg="-1" ${pg ? '' : 'disabled'}>Anterior</button><span>Página ${pg + 1} de ${paginas} · ${linhas.length} registro(s)</span><button class="btn sec" data-pg="1" ${pg < paginas - 1 ? '' : 'disabled'}>Próxima</button></div>`}`;
+    ${todos ? '' : `<div class="pag"><button class="btn sec" data-pg="-1" ${pg ? '' : 'disabled'}>Anterior</button><span class="pag-info">Página ${pg + 1} de ${paginas}<small>${linhas.length} registro(s)</small></span><button class="btn sec" data-pg="1" ${pg < paginas - 1 ? '' : 'disabled'}>Próxima</button></div>`}`;
 }
 const desenhaTabela = () => { const el = $('#tb'); if (el) el.innerHTML = tabelaHtml(); };
 
