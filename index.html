@@ -105,7 +105,7 @@ th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--cz)}
  .hm{font-size:12px}
 }
 @media(max-width:330px){.flt{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}button.p:active,.btn:not(.sec):active,header nav.navvidro button:active{transform:none!important}}
 .com-acoes{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}.com-acoes[hidden]{display:none}.com-card{display:block;width:100%;max-width:540px;height:auto;border:1px solid var(--bd);margin:18px auto}.com-acoes button:disabled{opacity:.6;cursor:wait}
 button{border-radius:999px;transition:background-color .15s,border-color .15s,color .15s,opacity .15s}
 header{padding-bottom:10px}
@@ -327,7 +327,7 @@ html[data-theme=light] header nav.navvidro button:not(.on):hover{color:#063f35}
 html[data-theme=light] .k div:first-child{background:linear-gradient(145deg,rgba(255,255,255,.32),rgba(255,255,255,.05) 45%,rgba(0,0,0,.10)),linear-gradient(135deg,#19c37d,#0e9f66);color:#ffffff}
 html[data-theme=light] .k div:first-child b,html[data-theme=light] .k div:first-child small{color:#fff}
 /* Seletor de tema sol/lua */
-#temaBtn{position:relative;width:66px;height:36px;flex:none;border-radius:999px;padding:0;cursor:pointer;background:rgba(255,255,255,.1);border:1px solid rgba(190,255,235,.45);box-shadow:none;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#temaBtn{position:relative;width:66px;height:36px;flex:none;border-radius:999px;padding:0;cursor:pointer;background:rgba(255,255,255,.1);border:1px solid rgba(190,255,235,.45);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 #temaBtn.solto{position:fixed;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));z-index:120}
 #temaBtn svg{position:absolute;top:9px;width:16px;height:16px}
 #temaBtn .sol{left:9px;color:#f0c86e}
@@ -394,18 +394,18 @@ html[data-theme=light] #temaBtn .bolinha{left:33px;background:linear-gradient(14
 /* ===== Teste neumorfismo (video de Bruno, 01/01/2027): relevo esculpido, menu superior e chave de tema preservados ===== */
 body{background:#081c12;color:#eafff3}
 header{background:#081c12;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:0;position:relative;z-index:0;isolation:isolate;box-shadow:inset 0 1px 0 rgba(255,255,255,.32)}
-header nav.navvidro{background:#0a2115;border:1px solid rgba(0,0,0,.35);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 6px 6px 12px rgba(0,0,0,.55),inset -4px -4px 10px rgba(143,245,200,.10)!important}
-.navwrap .orb{box-shadow:6px 6px 14px #030805,-4px -4px 10px #20382a,0 0 22px rgba(25,195,125,.55),0 12px 26px rgba(0,160,135,.40)}
+header nav.navvidro{background:linear-gradient(145deg,rgba(255,255,255,.20),rgba(255,255,255,.05) 45%,rgba(0,0,0,.06)),rgba(20,53,39,.62);border:1px solid rgba(255,255,255,.30);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);box-shadow:0 14px 30px rgba(3,13,7,.30),inset 1px 1px 0 rgba(255,255,255,.42),inset -1px -1px 0 rgba(0,0,0,.28)!important}
+.navwrap .orb{background:linear-gradient(145deg,rgba(184,255,217,.72),rgba(25,195,125,.62) 48%,rgba(14,159,102,.58));-webkit-backdrop-filter:blur(12px) saturate(1.5);backdrop-filter:blur(12px) saturate(1.5);box-shadow:6px 6px 14px #030805,-4px -4px 10px #20382a,0 0 22px rgba(25,195,125,.55),0 12px 26px rgba(0,160,135,.40),inset 1px 1px 0 rgba(255,255,255,.55),inset -1px -1px 0 rgba(0,0,0,.25)}
 main section,.card,form.lg,dialog{isolation:isolate;background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.03) 45%,rgba(0,0,0,.10)),#143527;border:1px solid rgba(255,255,255,.20);border-radius:27px;box-shadow:16px 16px 34px #030d07,-16px -16px 34px #1d4a36,inset 1px 1px 0 rgba(255,255,255,.28),inset -1px -1px 0 rgba(0,0,0,.35)!important}
 main .k>div{background:linear-gradient(145deg,rgba(255,255,255,.32),rgba(255,255,255,.05) 45%,rgba(0,0,0,.10)),linear-gradient(135deg,#19c37d,#0e9f66);border:1px solid rgba(255,255,255,.25);box-shadow:12px 12px 26px #030d07,-12px -12px 26px #1d4a36,inset 1px 1px 0 rgba(255,255,255,.28),inset -1px -1px 0 rgba(0,0,0,.35)!important;color:#ffffff}main .k>div b{color:#ffffff}main .k>div small{color:#e6f7ec}
 input,select,textarea{background:#0a2115;border:1px solid rgba(0,0,0,.35);box-shadow:inset 6px 6px 12px rgba(0,0,0,.55),inset -4px -4px 10px rgba(143,245,200,.10)!important}
 header .ac button,main .btn.sec{background:linear-gradient(145deg,rgba(255,255,255,.07),rgba(255,255,255,.01) 45%),#1d4a36;border:1px solid rgba(255,255,255,.14);box-shadow:9px 9px 18px #030d07,-9px -9px 18px #265c44,inset 0 1px 0 rgba(255,255,255,.16)!important;color:#eafff3}
-header .ac button:active,main .btn:active{box-shadow:inset 4px 4px 9px rgba(4,40,26,.45),inset -4px -4px 9px rgba(255,255,255,.18)}
+header .ac button:active,main .btn.sec:active{box-shadow:inset 4px 4px 9px rgba(4,40,26,.45),inset -4px -4px 9px rgba(255,255,255,.18)}button.p:active:not(:disabled),main .btn:not(.sec):active:not(:disabled){transform:scale(.97,1.03);background:linear-gradient(145deg,rgba(255,255,255,.42),rgba(255,255,255,.10) 45%),linear-gradient(135deg,rgba(31,214,140,.92),rgba(14,159,102,.90))!important;box-shadow:0 10px 24px rgba(3,13,7,.32),inset 1px 1px 0 rgba(255,255,255,.60),inset -1px -1px 0 rgba(0,0,0,.25)!important}
 .prog,.bar{background:#0a2115;box-shadow:inset 6px 6px 12px rgba(0,0,0,.55),inset -4px -4px 10px rgba(143,245,200,.10)!important}.prog>div,.bar>div{box-shadow:0 0 14px rgba(25,195,125,.65)}
 .sn label{background:linear-gradient(145deg,rgba(255,255,255,.07),rgba(255,255,255,.01) 45%),#1d4a36;border:1px solid rgba(255,255,255,.14);box-shadow:9px 9px 18px #030d07,-9px -9px 18px #265c44,inset 0 1px 0 rgba(255,255,255,.16)!important;color:#eafff3}.sn label:has(input:checked){box-shadow:0 0 16px rgba(25,195,125,.50),6px 6px 14px #030805!important}
 html[data-theme=light] body{background:#e6f0e9;color:#0b2a1e}
 html[data-theme=light] header{background:#e6f0e9;box-shadow:inset 0 1px 0 rgba(255,255,255,.70)}
-html[data-theme=light] header nav.navvidro{background:#dde9df;border:1px solid rgba(255,255,255,.55);box-shadow:inset 8px 8px 16px #b9cfbe,inset -8px -8px 16px #ffffff!important}
+html[data-theme=light] header nav.navvidro{background:linear-gradient(145deg,rgba(255,255,255,.62),rgba(255,255,255,.20) 45%,rgba(11,42,30,.04)),rgba(237,244,239,.62);border:1px solid rgba(14,122,82,.32);box-shadow:3px 3px 8px rgba(11,92,61,.10),-3px -3px 8px rgba(255,255,255,.72),inset 1px 1px 0 rgba(255,255,255,.75),inset -1px -1px 0 rgba(11,92,61,.18)!important}
 html[data-theme=light] .navwrap .orb{box-shadow:6px 6px 14px #b7cbbd,-4px -4px 10px #ffffff,0 10px 24px rgba(0,160,135,.30)}
 html[data-theme=light] main section,html[data-theme=light] .card,html[data-theme=light] form.lg,html[data-theme=light] dialog{background:linear-gradient(145deg,rgba(255,255,255,.45),rgba(255,255,255,.12) 45%,rgba(11,42,30,.04)),#edf4ef;border:1px solid rgba(14,159,102,.35);border-radius:27px;box-shadow:3px 3px 8px rgba(11,92,61,.10),-3px -3px 8px rgba(255,255,255,.72),inset 1px 1px 0 rgba(255,255,255,.70),inset -1px -1px 0 rgba(11,92,61,.18)!important;color:#0b2a1e}
 html[data-theme=light] main .k>div{background:linear-gradient(145deg,rgba(255,255,255,.32),rgba(255,255,255,.05) 45%,rgba(0,0,0,.10)),linear-gradient(135deg,#19c37d,#0e9f66);border:1px solid rgba(255,255,255,.25);box-shadow:2px 3px 8px rgba(11,92,61,.14),-2px -2px 6px rgba(255,255,255,.50),inset 1px 1px 0 rgba(255,255,255,.45),inset -1px -1px 0 rgba(11,92,61,.25)!important;color:#ffffff}html[data-theme=light] main .k>div b{color:#ffffff}html[data-theme=light] main .k>div small{color:#e6f7ec}
@@ -456,9 +456,9 @@ body:has(dialog[open]) header nav.navvidro,body:has(dialog[open]) header .orb{vi
 @media(prefers-reduced-motion:reduce){header nav.navvidro button.saltou svg,header .orb.saltou svg{animation:none}}
 
 /* Botão principal nunca some, nem desativado, nos dois temas */
-button.p,button.p:disabled,.btn,.btn:disabled{background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.02) 45%),linear-gradient(135deg,#19c37d,#0e9f66)!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:9px 9px 18px #030d07,-9px -9px 18px #265c44,inset 0 1px 0 rgba(255,255,255,.16)!important;color:#04120c!important;opacity:1}
-button.p:disabled,.btn:disabled{opacity:.78;cursor:wait}
-html[data-theme=light] button.p,html[data-theme=light] button.p:disabled,html[data-theme=light] .btn,html[data-theme=light] .btn:disabled{color:#fff!important;box-shadow:2px 3px 8px rgba(11,92,61,.14),-2px -2px 6px rgba(255,255,255,.50),inset 0 1px 0 rgba(255,255,255,.16)!important}
+button.p,button.p:disabled,.btn:not(.sec),.btn:not(.sec):disabled{background:linear-gradient(145deg,rgba(255,255,255,.34),rgba(255,255,255,.08) 45%,rgba(255,255,255,.03)),linear-gradient(135deg,rgba(25,195,125,.80),rgba(14,159,102,.78))!important;border:1px solid rgba(255,255,255,.42)!important;-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);box-shadow:0 14px 30px rgba(3,13,7,.30),9px 9px 18px #030d07,-9px -9px 18px #265c44,inset 1px 1px 0 rgba(255,255,255,.55),inset -1px -1px 0 rgba(0,0,0,.25)!important;color:#04120c!important;opacity:1}
+button.p:disabled,.btn:not(.sec):disabled{opacity:.88;cursor:wait}
+html[data-theme=light] button.p,html[data-theme=light] button.p:disabled,html[data-theme=light] .btn:not(.sec),html[data-theme=light] .btn:not(.sec):disabled{background:linear-gradient(145deg,rgba(255,255,255,.38),rgba(255,255,255,.10) 45%,rgba(255,255,255,.04)),linear-gradient(135deg,rgba(25,195,125,.88),rgba(14,159,102,.86))!important;color:#fff!important;box-shadow:0 12px 26px rgba(11,92,61,.18),2px 3px 8px rgba(11,92,61,.14),-2px -2px 6px rgba(255,255,255,.50),inset 1px 1px 0 rgba(255,255,255,.60),inset -1px -1px 0 rgba(11,92,61,.25)!important}
 </style>
 </head>
 <body>
